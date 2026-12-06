@@ -13,7 +13,7 @@
     sees the same thing.
 ]]
 
-VERSION      = "1.2"
+VERSION      = "1.2.1"
 ANOM_DELAY   = 1.1      -- seconds between SCP activations
 NAME_FONT    = 30       -- room-name label size  (tweak if labels look too big/small)
 INFO_FONT    = 22       -- room-info label size
@@ -758,7 +758,8 @@ function finishBuild()
     for _, d in ipairs(SCPS) do
         local s = S.scps[d.id]
         s.state = "contained"; s.room = d.chamber
-        spawnSCP(d.id)
+        local okS, errS = pcall(spawnSCP, d.id)
+        if not okS then print("[SCP] spawn " .. d.id .. ": " .. tostring(errS)) end
     end
 
     if not S.notebook then
@@ -800,8 +801,18 @@ function spawnSCP(id)
 end
 
 function stripTags(t)
-    t = string.gsub(t, "<[^>]+>", "")
-    return t
+    -- removes <rich text> tags without Lua patterns (MoonSharp rejects
+    -- patterns on long strings with "pattern too complex")
+    local out, i, n = {}, 1, #t
+    while i <= n do
+        local lt = string.find(t, "<", i, true)
+        if not lt then table.insert(out, string.sub(t, i)); break end
+        local gt = string.find(t, ">", lt + 1, true)
+        if not gt then table.insert(out, string.sub(t, i)); break end
+        table.insert(out, string.sub(t, i, lt - 1))
+        i = gt + 1
+    end
+    return table.concat(out)
 end
 
 function roomInfo(rid)
@@ -967,14 +978,14 @@ end
 ----------------------------------------------------------------------
 function setDiff(player, value, id)
     if S.phase ~= "setup" then return end
-    local key = string.gsub(id, "diff_", "")
+    local key = string.sub(id, 6)          -- strip "diff_"
     if DIFFS[key] then S.diff = key end
     refreshAll()
 end
 
 function toggleRole(player, value, id)
     if S.phase ~= "setup" then return end
-    local key = string.gsub(id, "role_", "")
+    local key = string.sub(id, 6)          -- strip "role_"
     if not ROLE_DEF[key] then return end
     local cur = S.sel[key]
     local who = (player and player.color) or "White"
@@ -2061,7 +2072,8 @@ function refreshSetup()
         if own then n = n + 1 end
         UI.setAttribute("role_" .. r.key, "colors", own and "#1E5A2A|#287838|#144020|#333333" or "#2A3038|#3D4756|#1B1F24|#15171A")
         UI.setValue("role_" .. r.key, fmt("%s\n%s\n%s", r.name, r.short, own and ("[" .. own .. "]") or "- click to join -"))
-        UI.setAttribute("role_" .. r.key, "tooltip", roleTooltip(r))
+        local okT, tip = pcall(roleTooltip, r)
+        UI.setAttribute("role_" .. r.key, "tooltip", okT and tip or r.desc)
     end
     local info
     if S.phase == "building" then info = "Building Site-19..."
@@ -2075,15 +2087,30 @@ end
 ----------------------------------------------------------------------
 -- TOOLTIP TEXT
 ----------------------------------------------------------------------
+-- Plain-string helpers. No Lua patterns: MoonSharp (TTS's Lua) throws
+-- "pattern too complex" when patterns run over long strings.
+function splitPlain(text, sep)
+    local out, i = {}, 1
+    while true do
+        local j = string.find(text, sep, i, true)
+        if not j then table.insert(out, string.sub(text, i)); break end
+        table.insert(out, string.sub(text, i, j - 1))
+        i = j + #sep
+    end
+    return out
+end
+
 function wrap(text, width)
     width = width or 52
     local out = {}
-    for para in string.gmatch(text .. "\n", "(.-)\n") do
+    for _, para in ipairs(splitPlain(text, "\n")) do
         local line = ""
-        for word in string.gmatch(para, "%S+") do
-            if line == "" then line = word
-            elseif #line + 1 + #word <= width then line = line .. " " .. word
-            else table.insert(out, line); line = word end
+        for _, word in ipairs(splitPlain(para, " ")) do
+            if word ~= "" then
+                if line == "" then line = word
+                elseif #line + 1 + #word <= width then line = line .. " " .. word
+                else table.insert(out, line); line = word end
+            end
         end
         table.insert(out, line)
     end
@@ -2091,8 +2118,9 @@ function wrap(text, width)
 end
 
 function abilityText(r)
-    local t = string.gsub(r.desc, "^[^:]+:%s*", "")
-    return t
+    local c = string.find(r.desc, ": ", 1, true)
+    if c then return string.sub(r.desc, c + 2) end
+    return r.desc
 end
 
 function roleTooltip(r)
