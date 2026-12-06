@@ -13,7 +13,7 @@
     sees the same thing.
 ]]
 
-VERSION      = "1.2.1"
+VERSION      = "1.2.2"
 ANOM_DELAY   = 1.1      -- seconds between SCP activations
 NAME_FONT    = 30       -- room-name label size  (tweak if labels look too big/small)
 INFO_FONT    = 22       -- room-info label size
@@ -2016,6 +2016,9 @@ end
 ----------------------------------------------------------------------
 function setActive(id, on) UI.setAttribute(id, "active", on and "true" or "false") end
 
+-- Buttons ignore UI.setValue in TTS; their label is the "text" attribute.
+function setButtonText(id, text) UI.setAttribute(id, "text", text) end
+
 function refreshAll()
     if S == nil then return end
     local ok, err = pcall(function()
@@ -2063,7 +2066,7 @@ function refreshSetup()
     for key, D in pairs(DIFFS) do
         local on = (S.diff == key)
         UI.setAttribute("diff_" .. key, "colors", on and "#7A1E1E|#962828|#5A1414|#333333" or "#2A3038|#3D4756|#1B1F24|#15171A")
-        UI.setValue("diff_" .. key, fmt("%s\nSI %d | Goal %d | %d breaches%s", D.name, D.si, D.target, D.breaches, (D.alert or 1) > 1 and " | Alert 2" or ""))
+        setButtonText("diff_" .. key, fmt("%s\nSI %d | Goal %d | %d breaches%s", D.name, D.si, D.target, D.breaches, (D.alert or 1) > 1 and " | Alert 2" or ""))
         UI.setAttribute("diff_" .. key, "tooltip", wrap(DIFF_TIP[key]))
     end
     local n = 0
@@ -2071,7 +2074,7 @@ function refreshSetup()
         local own = S.sel[r.key]
         if own then n = n + 1 end
         UI.setAttribute("role_" .. r.key, "colors", own and "#1E5A2A|#287838|#144020|#333333" or "#2A3038|#3D4756|#1B1F24|#15171A")
-        UI.setValue("role_" .. r.key, fmt("%s\n%s\n%s", r.name, r.short, own and ("[" .. own .. "]") or "- click to join -"))
+        setButtonText("role_" .. r.key, fmt("%s\n%s\n%s", r.name, r.short, own and ("[" .. own .. "]") or "- click to join -"))
         local okT, tip = pcall(roleTooltip, r)
         UI.setAttribute("role_" .. r.key, "tooltip", okT and tip or r.desc)
     end
@@ -2080,7 +2083,7 @@ function refreshSetup()
     else info = fmt("%d agent(s) selected. Solo players: take 2-3 agents. Click an agent again to release it.", n) end
     UI.setValue("setupInfo", info)
     UI.setAttribute("startBtn", "interactable", (S.phase == "setup" and n > 0) and "true" or "false")
-    UI.setValue("artBtn", S.useArt and "Art pack: ON" or "Art pack: OFF")
+    setButtonText("artBtn", S.useArt and "Art pack: ON" or "Art pack: OFF")
     UI.setAttribute("artBtn", "tooltip", wrap("Painted floor tiles and standees, loaded from GitHub (" .. ART_BASE .. "). Every player needs internet access to GitHub. Turn OFF to use Tabletop Simulator's built-in pieces instead. Host only; rebuilds the board."))
 end
 
@@ -2261,7 +2264,7 @@ function refreshActions()
         local o = OPTS[id]
         if o then
             setActive(id, true)
-            UI.setValue(id, o.label)
+            setButtonText(id, o.label)
             UI.setAttribute(id, "textColor", o.block and "#777777" or "#FFFFFF")
             UI.setAttribute(id, "tooltip", o.tip or "")
         else
