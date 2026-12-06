@@ -1,0 +1,181 @@
+<Defaults>
+    <Panel tooltipBackgroundColor="#0A0D12F8" tooltipTextColor="#E8E8E8" tooltipBorderColor="#7A1E1E" />
+    <Text color="#DADADA" fontSize="14" tooltipBackgroundColor="#0A0D12F8" tooltipTextColor="#E8E8E8" tooltipBorderColor="#7A1E1E" />
+    <Button fontSize="13" textColor="#FFFFFF" colors="#2A3038|#3D4756|#1B1F24|#15171A" tooltipBackgroundColor="#0A0D12F8" tooltipTextColor="#E8E8E8" tooltipBorderColor="#7A1E1E" tooltipPosition="Below" />
+    <Button class="act" fontSize="12" preferredHeight="36" tooltipPosition="Left" />
+    <Button class="top" fontSize="13" width="90" height="30" />
+</Defaults>
+
+<!-- ===== TOP STATUS BAR ===== -->
+<Panel id="topBar" rectAlignment="UpperCenter" offsetXY="0 -42" width="1180" height="40" color="#07090CE8" outline="#7A1E1E" outlineSize="2 2">
+    <Text id="statusText" rectAlignment="MiddleLeft" offsetXY="14 0" width="880" height="40" alignment="MiddleLeft" fontSize="15">SCP: SITE-19 LOCKDOWN</Text>
+    <Button id="btnRules"   class="top" rectAlignment="MiddleRight" offsetXY="-196 0" onClick="togglePanel">Rules</Button>
+    <Button id="btnDossier" class="top" rectAlignment="MiddleRight" offsetXY="-100 0" onClick="togglePanel">Dossiers</Button>
+    <Button id="btnHud"     class="top" rectAlignment="MiddleRight" offsetXY="-4 0"   onClick="toggleHud">Hide HUD</Button>
+</Panel>
+
+<!-- ===== SETUP ===== -->
+<Panel id="setupPanel" rectAlignment="MiddleCenter" offsetXY="0 40" width="780" height="560" color="#07090CF2" outline="#7A1E1E" outlineSize="2 2">
+    <Text rectAlignment="UpperCenter" offsetXY="0 -14" width="760" height="40" fontSize="28" fontStyle="Bold" color="#E03030" alignment="MiddleCenter">SCP: SITE-19 LOCKDOWN</Text>
+    <Text rectAlignment="UpperCenter" offsetXY="0 -52" width="740" height="40" fontSize="14" alignment="MiddleCenter" color="#BBBBBB">A cooperative containment game. Secure. Contain. Protect. - 1 to 6 players. Click an agent to claim it for your seat colour.</Text>
+
+    <Text rectAlignment="UpperLeft" offsetXY="24 -96" width="300" height="24" fontSize="16" fontStyle="Bold" alignment="MiddleLeft">DIFFICULTY</Text>
+    <Button id="diff_easy"   rectAlignment="UpperLeft" offsetXY="24 -124"  width="236" height="58" onClick="setDiff">Easy</Button>
+    <Button id="diff_normal" rectAlignment="UpperLeft" offsetXY="272 -124" width="236" height="58" onClick="setDiff">Normal</Button>
+    <Button id="diff_keter"  rectAlignment="UpperLeft" offsetXY="520 -124" width="236" height="58" onClick="setDiff">Keter</Button>
+
+    <Text rectAlignment="UpperLeft" offsetXY="24 -196" width="300" height="24" fontSize="16" fontStyle="Bold" alignment="MiddleLeft">PERSONNEL</Text>
+    <Button id="role_field"    rectAlignment="UpperLeft" offsetXY="24 -224"  width="236" height="76" onClick="toggleRole">Field Agent</Button>
+    <Button id="role_research" rectAlignment="UpperLeft" offsetXY="272 -224" width="236" height="76" onClick="toggleRole">Researcher</Button>
+    <Button id="role_security" rectAlignment="UpperLeft" offsetXY="520 -224" width="236" height="76" onClick="toggleRole">Security Officer</Button>
+    <Button id="role_contain"  rectAlignment="UpperLeft" offsetXY="24 -310"  width="236" height="76" onClick="toggleRole">Containment Specialist</Button>
+    <Button id="role_medic"    rectAlignment="UpperLeft" offsetXY="272 -310" width="236" height="76" onClick="toggleRole">Medical Officer</Button>
+    <Button id="role_mtf"      rectAlignment="UpperLeft" offsetXY="520 -310" width="236" height="76" onClick="toggleRole">MTF Operative</Button>
+
+    <Text id="setupInfo" rectAlignment="UpperCenter" offsetXY="0 -400" width="740" height="40" fontSize="14" alignment="MiddleCenter" color="#CCCCCC">Building Site-19...</Text>
+    <Button id="startBtn" rectAlignment="UpperCenter" offsetXY="0 -448" width="300" height="56" fontSize="20" fontStyle="Bold" colors="#7A1E1E|#A02828|#5A1414|#333333" onClick="startGame">START</Button>
+    <Button id="rebuildBtn" rectAlignment="LowerRight" offsetXY="-10 10" width="140" height="26" fontSize="11" onClick="rebuildBoard">Rebuild board (host)</Button>
+    <Button id="artBtn" rectAlignment="LowerRight" offsetXY="-160 10" width="130" height="26" fontSize="11" onClick="toggleArt">Art pack: ON</Button>
+    <Text rectAlignment="LowerLeft" offsetXY="14 12" width="560" height="24" fontSize="10" alignment="MiddleLeft" color="#777777">Based on the SCP Foundation (scp-wiki.wikidot.com), CC BY-SA 3.0. This game is CC BY-SA 3.0.</Text>
+</Panel>
+
+<!-- ===== PERSONNEL / THREATS (LEFT) ===== -->
+<Panel id="agentPanel" active="false" rectAlignment="UpperLeft" offsetXY="10 -90" width="420" height="660" color="#07090CE0" outline="#33404D" outlineSize="1 1">
+    <Text rectAlignment="UpperLeft" offsetXY="12 -6" width="400" height="24" fontSize="16" fontStyle="Bold" color="#E03030" alignment="MiddleLeft">PERSONNEL   - hover for abilities</Text>
+    <Panel id="ag1" active="false" rectAlignment="UpperLeft" offsetXY="8 -34" width="404" height="62" color="#121820" tooltipPosition="Right">
+        <Panel id="ag1bar" rectAlignment="MiddleLeft" width="6" height="62" color="#888888" />
+        <Text id="ag1name" rectAlignment="UpperLeft" offsetXY="14 -3" width="384" height="20" fontSize="14" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+        <Panel rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#3A1010" />
+        <Panel id="ag1hp" rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#4CC864" />
+        <Text id="ag1hpt" rectAlignment="UpperLeft" offsetXY="170 -21" width="220" height="18" fontSize="11" alignment="MiddleLeft">-</Text>
+        <Text id="ag1info" rectAlignment="UpperLeft" offsetXY="14 -38" width="384" height="22" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="ag2" active="false" rectAlignment="UpperLeft" offsetXY="8 -100" width="404" height="62" color="#121820" tooltipPosition="Right">
+        <Panel id="ag2bar" rectAlignment="MiddleLeft" width="6" height="62" color="#888888" />
+        <Text id="ag2name" rectAlignment="UpperLeft" offsetXY="14 -3" width="384" height="20" fontSize="14" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+        <Panel rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#3A1010" />
+        <Panel id="ag2hp" rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#4CC864" />
+        <Text id="ag2hpt" rectAlignment="UpperLeft" offsetXY="170 -21" width="220" height="18" fontSize="11" alignment="MiddleLeft">-</Text>
+        <Text id="ag2info" rectAlignment="UpperLeft" offsetXY="14 -38" width="384" height="22" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="ag3" active="false" rectAlignment="UpperLeft" offsetXY="8 -166" width="404" height="62" color="#121820" tooltipPosition="Right">
+        <Panel id="ag3bar" rectAlignment="MiddleLeft" width="6" height="62" color="#888888" />
+        <Text id="ag3name" rectAlignment="UpperLeft" offsetXY="14 -3" width="384" height="20" fontSize="14" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+        <Panel rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#3A1010" />
+        <Panel id="ag3hp" rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#4CC864" />
+        <Text id="ag3hpt" rectAlignment="UpperLeft" offsetXY="170 -21" width="220" height="18" fontSize="11" alignment="MiddleLeft">-</Text>
+        <Text id="ag3info" rectAlignment="UpperLeft" offsetXY="14 -38" width="384" height="22" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="ag4" active="false" rectAlignment="UpperLeft" offsetXY="8 -232" width="404" height="62" color="#121820" tooltipPosition="Right">
+        <Panel id="ag4bar" rectAlignment="MiddleLeft" width="6" height="62" color="#888888" />
+        <Text id="ag4name" rectAlignment="UpperLeft" offsetXY="14 -3" width="384" height="20" fontSize="14" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+        <Panel rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#3A1010" />
+        <Panel id="ag4hp" rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#4CC864" />
+        <Text id="ag4hpt" rectAlignment="UpperLeft" offsetXY="170 -21" width="220" height="18" fontSize="11" alignment="MiddleLeft">-</Text>
+        <Text id="ag4info" rectAlignment="UpperLeft" offsetXY="14 -38" width="384" height="22" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="ag5" active="false" rectAlignment="UpperLeft" offsetXY="8 -298" width="404" height="62" color="#121820" tooltipPosition="Right">
+        <Panel id="ag5bar" rectAlignment="MiddleLeft" width="6" height="62" color="#888888" />
+        <Text id="ag5name" rectAlignment="UpperLeft" offsetXY="14 -3" width="384" height="20" fontSize="14" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+        <Panel rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#3A1010" />
+        <Panel id="ag5hp" rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#4CC864" />
+        <Text id="ag5hpt" rectAlignment="UpperLeft" offsetXY="170 -21" width="220" height="18" fontSize="11" alignment="MiddleLeft">-</Text>
+        <Text id="ag5info" rectAlignment="UpperLeft" offsetXY="14 -38" width="384" height="22" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="ag6" active="false" rectAlignment="UpperLeft" offsetXY="8 -364" width="404" height="62" color="#121820" tooltipPosition="Right">
+        <Panel id="ag6bar" rectAlignment="MiddleLeft" width="6" height="62" color="#888888" />
+        <Text id="ag6name" rectAlignment="UpperLeft" offsetXY="14 -3" width="384" height="20" fontSize="14" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+        <Panel rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#3A1010" />
+        <Panel id="ag6hp" rectAlignment="UpperLeft" offsetXY="14 -26" width="150" height="9" color="#4CC864" />
+        <Text id="ag6hpt" rectAlignment="UpperLeft" offsetXY="170 -21" width="220" height="18" fontSize="11" alignment="MiddleLeft">-</Text>
+        <Text id="ag6info" rectAlignment="UpperLeft" offsetXY="14 -38" width="384" height="22" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Text id="scHeader" rectAlignment="UpperLeft" offsetXY="12 -440" width="400" height="22" fontSize="15" fontStyle="Bold" color="#E03030" alignment="MiddleLeft">ANOMALIES   - hover for dossiers</Text>
+    <Panel id="sc1" rectAlignment="UpperLeft" offsetXY="8 -466" width="404" height="24" color="#140E10" tooltipPosition="Right">
+        <Panel id="sc1dot" rectAlignment="MiddleLeft" offsetXY="8 0" width="10" height="10" color="#555555" />
+        <Text id="sc1t" rectAlignment="MiddleLeft" offsetXY="26 0" width="372" height="24" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="sc2" rectAlignment="UpperLeft" offsetXY="8 -492" width="404" height="24" color="#140E10" tooltipPosition="Right">
+        <Panel id="sc2dot" rectAlignment="MiddleLeft" offsetXY="8 0" width="10" height="10" color="#555555" />
+        <Text id="sc2t" rectAlignment="MiddleLeft" offsetXY="26 0" width="372" height="24" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="sc3" rectAlignment="UpperLeft" offsetXY="8 -518" width="404" height="24" color="#140E10" tooltipPosition="Right">
+        <Panel id="sc3dot" rectAlignment="MiddleLeft" offsetXY="8 0" width="10" height="10" color="#555555" />
+        <Text id="sc3t" rectAlignment="MiddleLeft" offsetXY="26 0" width="372" height="24" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="sc4" rectAlignment="UpperLeft" offsetXY="8 -544" width="404" height="24" color="#140E10" tooltipPosition="Right">
+        <Panel id="sc4dot" rectAlignment="MiddleLeft" offsetXY="8 0" width="10" height="10" color="#555555" />
+        <Text id="sc4t" rectAlignment="MiddleLeft" offsetXY="26 0" width="372" height="24" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="sc5" rectAlignment="UpperLeft" offsetXY="8 -570" width="404" height="24" color="#140E10" tooltipPosition="Right">
+        <Panel id="sc5dot" rectAlignment="MiddleLeft" offsetXY="8 0" width="10" height="10" color="#555555" />
+        <Text id="sc5t" rectAlignment="MiddleLeft" offsetXY="26 0" width="372" height="24" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="sc6" rectAlignment="UpperLeft" offsetXY="8 -596" width="404" height="24" color="#140E10" tooltipPosition="Right">
+        <Panel id="sc6dot" rectAlignment="MiddleLeft" offsetXY="8 0" width="10" height="10" color="#555555" />
+        <Text id="sc6t" rectAlignment="MiddleLeft" offsetXY="26 0" width="372" height="24" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+    <Panel id="sc7" rectAlignment="UpperLeft" offsetXY="8 -622" width="404" height="24" color="#140E10" tooltipPosition="Right">
+        <Panel id="sc7dot" rectAlignment="MiddleLeft" offsetXY="8 0" width="10" height="10" color="#555555" />
+        <Text id="sc7t" rectAlignment="MiddleLeft" offsetXY="26 0" width="372" height="24" fontSize="12" alignment="MiddleLeft" tooltipPosition="Right">-</Text>
+    </Panel>
+</Panel>
+
+<!-- ===== ACTIONS (RIGHT) ===== -->
+<Panel id="actionPanel" active="false" rectAlignment="UpperRight" offsetXY="-10 -240" width="340" height="720" color="#07090CE0" outline="#33404D" outlineSize="1 1">
+    <VerticalLayout padding="8 8 8 8" spacing="4" childForceExpandHeight="false" childForceExpandWidth="true" childAlignment="UpperCenter">
+        <Text id="curText" preferredHeight="66" fontSize="14" alignment="MiddleCenter"> </Text>
+        <Button id="mv1"      class="act" onClick="uiAction" active="false">-</Button>
+        <Button id="mv2"      class="act" onClick="uiAction" active="false">-</Button>
+        <Button id="mv3"      class="act" onClick="uiAction" active="false">-</Button>
+        <Button id="mv4"      class="act" onClick="uiAction" active="false">-</Button>
+        <Button id="search"   class="act" onClick="uiAction" active="false">-</Button>
+        <Button id="research" class="act" onClick="uiAction" active="false">-</Button>
+        <Button id="sup1"     class="act" onClick="uiAction" active="false" colors="#4A3A1A|#66502A|#33280F|#15171A">-</Button>
+        <Button id="sup2"     class="act" onClick="uiAction" active="false" colors="#4A3A1A|#66502A|#33280F|#15171A">-</Button>
+        <Button id="sup3"     class="act" onClick="uiAction" active="false" colors="#4A3A1A|#66502A|#33280F|#15171A">-</Button>
+        <Button id="con1"     class="act" onClick="uiAction" active="false" colors="#1A3A4A|#2A5066|#0F2833|#15171A">-</Button>
+        <Button id="con2"     class="act" onClick="uiAction" active="false" colors="#1A3A4A|#2A5066|#0F2833|#15171A">-</Button>
+        <Button id="con3"     class="act" onClick="uiAction" active="false" colors="#1A3A4A|#2A5066|#0F2833|#15171A">-</Button>
+        <Button id="heal1"    class="act" onClick="uiAction" active="false" colors="#1A4A2A|#2A663A|#0F331A|#15171A">-</Button>
+        <Button id="heal2"    class="act" onClick="uiAction" active="false" colors="#1A4A2A|#2A663A|#0F331A|#15171A">-</Button>
+        <Button id="heal3"    class="act" onClick="uiAction" active="false" colors="#1A4A2A|#2A663A|#0F331A|#15171A">-</Button>
+        <Button id="heal4"    class="act" onClick="uiAction" active="false" colors="#1A4A2A|#2A663A|#0F331A|#15171A">-</Button>
+        <Button id="lockdown" class="act" onClick="uiAction" active="false" colors="#5A4A10|#786418|#3A300A|#15171A">-</Button>
+        <Button id="warhead"  class="act" onClick="uiAction" active="false" colors="#6A1010|#8A1818|#4A0808|#15171A">-</Button>
+        <Button id="evac"     class="act" onClick="uiAction" active="false" colors="#10502A|#18703A|#08381A|#15171A">-</Button>
+        <Button id="endturn" tooltipPosition="Left" tooltip="Finish this agent's turn. Unused actions are lost."  preferredHeight="40" fontSize="15" fontStyle="Bold" onClick="endTurn" active="false" colors="#6A1B1B|#8A2525|#4A1010|#222222">END TURN</Button>
+        <Button id="abortBtn" preferredHeight="22" fontSize="10" onClick="abortGame">Abort game (host)</Button>
+    </VerticalLayout>
+</Panel>
+
+<!-- ===== LOG (BOTTOM) ===== -->
+<Panel id="logPanel" rectAlignment="LowerCenter" offsetXY="60 8" width="820" height="170" color="#07090CD8" outline="#33404D" outlineSize="1 1">
+    <Text id="logText" rectAlignment="MiddleCenter" width="800" height="160" fontSize="12" alignment="LowerLeft"> </Text>
+</Panel>
+
+<!-- ===== GAME OVER ===== -->
+<Panel id="overPanel" active="false" rectAlignment="MiddleCenter" offsetXY="0 60" width="640" height="260" color="#07090CF4" outline="#7A1E1E" outlineSize="2 2">
+    <Text id="overText" rectAlignment="UpperCenter" offsetXY="0 -20" width="600" height="160" fontSize="20" alignment="MiddleCenter"> </Text>
+    <Button rectAlignment="LowerCenter" offsetXY="0 22" width="240" height="48" fontSize="18" colors="#7A1E1E|#A02828|#5A1414|#333333" onClick="newGame">NEW GAME</Button>
+</Panel>
+
+<!-- ===== RULES ===== -->
+<Panel id="rulesPanel" active="false" rectAlignment="MiddleCenter" width="760" height="680" color="#07090CF6" outline="#7A1E1E" outlineSize="2 2">
+    <VerticalScrollView rectAlignment="UpperCenter" offsetXY="0 -10" width="740" height="610" scrollSensitivity="40" color="#00000000">
+        <VerticalLayout height="2600" padding="10 18 6 6" childForceExpandHeight="false">
+            <Text id="rulesText" preferredHeight="2580" fontSize="14" alignment="UpperLeft"> </Text>
+        </VerticalLayout>
+    </VerticalScrollView>
+    <Button id="closeRules" rectAlignment="LowerCenter" offsetXY="0 10" width="160" height="36" onClick="closePanel">Close</Button>
+</Panel>
+
+<!-- ===== DOSSIERS ===== -->
+<Panel id="dossierPanel" active="false" rectAlignment="MiddleCenter" width="760" height="680" color="#07090CF6" outline="#7A1E1E" outlineSize="2 2">
+    <VerticalScrollView rectAlignment="UpperCenter" offsetXY="0 -10" width="740" height="610" scrollSensitivity="40" color="#00000000">
+        <VerticalLayout height="1700" padding="10 18 6 6" childForceExpandHeight="false">
+            <Text id="dossierText" preferredHeight="1680" fontSize="14" alignment="UpperLeft"> </Text>
+        </VerticalLayout>
+    </VerticalScrollView>
+    <Button id="closeDossier" rectAlignment="LowerCenter" offsetXY="0 10" width="160" height="36" onClick="closePanel">Close</Button>
+</Panel>
