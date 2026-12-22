@@ -7,7 +7,7 @@ for seed in seeds:
     HIST = {}
     local _et = endTurn
     endTurn = function()
-        table.insert(HIST, string.format('T%02d L%d St%d F%2d | I%d air%d us%d cas%d | C%d M%d B%d | deep%d', S.turn, S.lmor, S.stab, S.fund, S.imor, S.air, S.us, S.icas, S.p.COAST, S.p.MOUNT, S.p.BEKAA, deep()))
+        table.insert(HIST, string.format('%02d %-9s M%d F%d dep%d us%d resv%d res%d | C%d M%d B%d | LF%d PSP%d AM%d LNM%d LAF%d rev%d', S.drawn, S.card, S.lmor, S.fund, S.dep, S.us, S.resv, S.res, S.p.COAST, S.p.MOUNT, S.p.BEKAA, S.unrest.LF, S.unrest.PSP, S.unrest.AMAL, S.unrest.LNM, S.unrest.LAF, revolts()))
         return _et()
     end""")
     lua.execute('math.randomseed(%d)'%(seed*7919+13)); g.startGame(diff); S=g.S

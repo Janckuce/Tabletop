@@ -13,47 +13,48 @@ LAT0, LAT1 = 32.55, 34.45
 BOARD_W, BOARD_H = 4096, 3072
 MAP_W = 2830   # map occupies the left part of the board; tracks on the right
 
-# space flags: cap = end space (capital / heartland), city = owner's defender +1 (Beirut +2),
-# mtn = mountain, either defender +1, key = Lebanon loses/gains morale when it changes hands,
-# border = the international line (or the 1967 line on the Golan)
+# Every track runs from BEIRUT (space 0, shared by all three) south to an Israeli city (space 8).
+# The marker on each track is an Israeli army. Israel advances it towards Beirut; you push it back.
+# Space 5 (gold ring) is the deepest position that still counts as the border strip.
+# Pushing an army back past space 8 takes that Israeli city.
+# flags: cap = Beirut / Israeli city, city, mtn (Israeli advances into it can stall), gold, start
+BEIRUT_LL = (33.888, 35.495)
 FRONTS = [
-    dict(id="COAST", name="Coastal Road", short="Coast", base=1, sz=5, border=6, start=6, value=3,
+    dict(id="COAST", name="Coastal Road", short="Coast", start=6, gold=5,
          spaces=[
-             ("BEIRUT", 33.888, 35.495, "cap city"),
+             ("BEIRUT", 33.888, 35.495, "cap"),
              ("Khalde", 33.775, 35.480, ""),
              ("Damour", 33.700, 35.455, ""),
-             ("Sidon", 33.560, 35.375, "city key"),
-             ("Zahrani", 33.480, 35.345, ""),
-             ("Tyre", 33.272, 35.196, "city key"),
-             ("Naqoura", 33.118, 35.139, "border"),
-             ("Nahariya", 33.006, 35.095, ""),
+             ("Sidon", 33.560, 35.375, "city"),
+             ("Tyre", 33.272, 35.196, "city"),
+             ("Naqoura", 33.118, 35.139, "gold"),
+             ("Nahariya", 33.006, 35.095, "start"),
              ("Acre", 32.927, 35.080, "city"),
-             ("HAIFA", 32.800, 34.990, "cap city"),
+             ("HAIFA", 32.800, 34.990, "cap"),
          ]),
-    dict(id="MOUNT", name="Mountain Road", short="Mountain", base=2, sz=4, border=6, start=4, value=2,
+    dict(id="MOUNT", name="Mountain Road", short="Mountain", start=6, gold=5,
          spaces=[
-             ("ALEY", 33.806, 35.600, "cap mtn"),
+             ("BEIRUT", 33.888, 35.495, "cap"),
+             ("Aley", 33.806, 35.600, "mtn"),
              ("Beiteddine", 33.695, 35.580, "mtn"),
-             ("Jezzine", 33.542, 35.585, "mtn key"),
+             ("Jezzine", 33.542, 35.585, "mtn"),
              ("Nabatieh", 33.378, 35.484, ""),
-             ("Beaufort", 33.325, 35.530, "mtn key"),
-             ("Marjayoun", 33.360, 35.592, ""),
-             ("Metula", 33.278, 35.578, "border"),
-             ("Kiryat Shmona", 33.207, 35.570, ""),
-             ("Hula Valley", 33.085, 35.610, ""),
-             ("SAFED", 32.965, 35.496, "cap city mtn"),
+             ("Beaufort", 33.325, 35.530, "mtn gold"),
+             ("Marjayoun", 33.360, 35.592, "start"),
+             ("Metula", 33.278, 35.578, ""),
+             ("SAFED", 32.965, 35.496, "cap mtn"),
          ]),
-    dict(id="BEKAA", name="Bekaa Valley", short="Bekaa", base=2, sz=4, border=5, start=4, value=2,
+    dict(id="BEKAA", name="Bekaa Road", short="Bekaa", start=6, gold=5,
          spaces=[
-             ("CHTAURA", 33.815, 35.850, "cap"),
+             ("BEIRUT", 33.888, 35.495, "cap"),
+             ("Sofar", 33.808, 35.705, "mtn"),
+             ("Chtaura", 33.815, 35.850, ""),
              ("Joub Jannine", 33.630, 35.780, ""),
              ("Rashaya", 33.500, 35.843, "mtn"),
-             ("Hasbaya", 33.398, 35.685, "mtn"),
-             ("Shebaa", 33.350, 35.735, "mtn"),
-             ("Majdal Shams", 33.268, 35.770, "border mtn"),
-             ("Banias", 33.248, 35.694, ""),
+             ("Hasbaya", 33.398, 35.685, "mtn gold"),
+             ("Majdal Shams", 33.268, 35.770, "start mtn"),
              ("Katzrin", 32.990, 35.690, ""),
-             ("TIBERIAS", 32.795, 35.531, "cap city"),
+             ("TIBERIAS", 32.795, 35.531, "cap"),
          ]),
 ]
 
@@ -62,23 +63,15 @@ def proj(lat, lon):
     k = MAP_W / ((LON1 - LON0) * math.cos(math.radians(33.5)))
     return ((lon - LON0) * math.cos(math.radians(33.5)) * k, (LAT1 - lat) * k)
 
-# turn calendar
-TURNS = (["6 Jun 1982", "13 Jun 1982", "20 Jun 1982", "27 Jun 1982", "4 Jul 1982", "11 Jul 1982",
-          "18 Jul 1982", "25 Jul 1982", "1 Aug 1982", "8 Aug 1982", "15 Aug 1982", "22 Aug 1982",
-          "29 Aug 1982", "5 Sep 1982", "12 Sep 1982", "19 Sep 1982", "26 Sep 1982"] +
-         ["Nov-Dec 1982", "Jan-Feb 1983", "Mar-Apr 1983", "May-Jun 1983", "Jul-Aug 1983", "Sep-Oct 1983",
-          "Nov-Dec 1983", "Jan-Feb 1984", "Mar-Apr 1984", "May-Jun 1984", "Jul-Aug 1984", "Sep-Oct 1984",
-          "Nov-Dec 1984", "Jan-Feb 1985", "Mar-Apr 1985", "May-Jun 1985"])
-PHASE2_TURN = 18
+ERAS = [("I", "Invasion", "Jun-Sep 1982"), ("II", "Occupation", "Oct 1982-1983"), ("III", "Withdrawal", "1984-1985")]
 
 # side tracks drawn on the right column: id, label, min, max
 TRACKS = [
     ("LMOR", "Lebanese Morale", 0, 10),
-    ("STAB", "Stability", 0, 10),
-    ("FUND", "Funds", 0, 15),
-    ("IMOR", "Israeli Morale", 0, 10),
-    ("AIR", "Israeli Air Superiority", 0, 6),
-    ("US", "US Pressure on Israel", 0, 10),
+    ("FUND", "Funds", 0, 8),
+    ("DEP", "Syrian Dependency", 0, 10),
+    ("US", "US Pressure on Israel", 0, 6),
+    ("RESV", "Israeli Resolve", 0, 10),
+    ("RES", "Resistance", 0, 2),
 ]
-PATRONS = [("SYR", "Syria", 0, 4), ("PLO", "PLO in Lebanon", 0, 4), ("IRN", "Iran", 0, 2), ("RES", "Resistance", 0, 3)]
-FACTIONS = [("LAF", "Lebanese Army"), ("LF", "Lebanese Forces"), ("PSP", "Druze PSP"), ("AMAL", "Amal"), ("LNM", "Murabitun / LNM")]
+FACTIONS = [("LF", "Lebanese Forces"), ("PSP", "Druze PSP"), ("AMAL", "Amal"), ("LNM", "Murabitun / LNM"), ("LAF", "Lebanese Army")]

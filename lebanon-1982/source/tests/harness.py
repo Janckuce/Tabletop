@@ -54,7 +54,7 @@ def run(diff='normal', seed=0):
     lua.execute("math.randomseed(%d)" % (seed * 7919 + 13))
     g.startGame(diff)
     S = g.S
-    return S.result, S.turn, dict(S.p.items()), S.lmor, S.imor, S.stab
+    return S.result, S.drawn, dict(S.p.items()), S.lmor, S.resv, S.dep
 
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
@@ -63,4 +63,4 @@ if __name__ == '__main__':
         for s in range(n):
             r, t, p, l, i, st = run(diff, s + 1)
             c[r] += 1; turns.append(t); im.append(i); lm.append(l)
-        print(diff, dict(c), 'avg end turn %.1f' % (sum(turns)/n), 'avg imor %.1f lmor %.1f' % (sum(im)/n, sum(lm)/n))
+        print(diff, dict(c), 'avg end turn %.1f' % (sum(turns)/n), 'avg resolve %.1f morale %.1f' % (sum(im)/n, sum(lm)/n))

@@ -1,139 +1,128 @@
---[[ Cedars Under Fire - Lebanon against Israel, June 1982 - June 1985
-     An original solo game for Tabletop Simulator: you lead Lebanon, the AI leads Israel.
-     The generated data block (fronts, board coordinates, calendar) is inserted below by build_save.py.
+--[[ Cedars Under Fire - a solitaire game of Lebanon, June 1982 - June 1985
+     You defend Lebanon. An event deck drives the war: three Israeli armies advance down the
+     roads to Beirut while you spend each card's actions to push them back and hold the factions together.
+     The generated data block (roads, board coordinates, rules text) is inserted below by build_save.py.
 ]]
 
-VERSION = 3
+VERSION = 4
 ART_BASE = "https://raw.githubusercontent.com/Janckuce/Tabletop/main/lebanon-1982/art/"
 FELT_URL = "https://raw.githubusercontent.com/Janckuce/Tabletop/main/felt.jpg"
-BOARD_W, BOARD_H = 44, 33          -- table units
+BOARD_W, BOARD_H = 44, 33
 BOARD_Y = 1.0
 HEADLESS = HEADLESS or false
 
-FRONTS = {{id = "COAST", name = "Coastal Road", short = "Coast", base = 1, sz = 5, border = 6, start = 6, value = 3, spaces = {{name = "BEIRUT", flags = "cap city"}, {name = "Khalde", flags = ""}, {name = "Damour", flags = ""}, {name = "Sidon", flags = "city key"}, {name = "Zahrani", flags = ""}, {name = "Tyre", flags = "city key"}, {name = "Naqoura", flags = "border"}, {name = "Nahariya", flags = ""}, {name = "Acre", flags = "city"}, {name = "HAIFA", flags = "cap city"}}}, {id = "MOUNT", name = "Mountain Road", short = "Mountain", base = 2, sz = 4, border = 6, start = 4, value = 2, spaces = {{name = "ALEY", flags = "cap mtn"}, {name = "Beiteddine", flags = "mtn"}, {name = "Jezzine", flags = "mtn key"}, {name = "Nabatieh", flags = ""}, {name = "Beaufort", flags = "mtn key"}, {name = "Marjayoun", flags = ""}, {name = "Metula", flags = "border"}, {name = "Kiryat Shmona", flags = ""}, {name = "Hula Valley", flags = ""}, {name = "SAFED", flags = "cap city mtn"}}}, {id = "BEKAA", name = "Bekaa Valley", short = "Bekaa", base = 2, sz = 4, border = 5, start = 4, value = 2, spaces = {{name = "CHTAURA", flags = "cap"}, {name = "Joub Jannine", flags = ""}, {name = "Rashaya", flags = "mtn"}, {name = "Hasbaya", flags = "mtn"}, {name = "Shebaa", flags = "mtn"}, {name = "Majdal Shams", flags = "border mtn"}, {name = "Banias", flags = ""}, {name = "Katzrin", flags = ""}, {name = "TIBERIAS", flags = "cap city"}}}}
-TURNS = {"6 Jun 1982", "13 Jun 1982", "20 Jun 1982", "27 Jun 1982", "4 Jul 1982", "11 Jul 1982", "18 Jul 1982", "25 Jul 1982", "1 Aug 1982", "8 Aug 1982", "15 Aug 1982", "22 Aug 1982", "29 Aug 1982", "5 Sep 1982", "12 Sep 1982", "19 Sep 1982", "26 Sep 1982", "Nov-Dec 1982", "Jan-Feb 1983", "Mar-Apr 1983", "May-Jun 1983", "Jul-Aug 1983", "Sep-Oct 1983", "Nov-Dec 1983", "Jan-Feb 1984", "Mar-Apr 1984", "May-Jun 1984", "Jul-Aug 1984", "Sep-Oct 1984", "Nov-Dec 1984", "Jan-Feb 1985", "Mar-Apr 1985", "May-Jun 1985"}
-PHASE2_TURN = 18
-TRACKS = {{"LMOR", "Lebanese Morale", 0, 10}, {"STAB", "Stability", 0, 10}, {"FUND", "Funds", 0, 15}, {"IMOR", "Israeli Morale", 0, 10}, {"AIR", "Israeli Air Superiority", 0, 6}, {"US", "US Pressure on Israel", 0, 10}}
-PATRONS = {{"SYR", "Syria", 0, 4}, {"PLO", "PLO in Lebanon", 0, 4}, {"IRN", "Iran", 0, 2}, {"RES", "Resistance", 0, 3}}
-COORDS = {fronts = {COAST = {{0.26156, 0.29565}, {0.25663, 0.35509}, {0.2484, 0.39455}, {0.22208, 0.4682}, {0.21221, 0.51028}, {0.16319, 0.6197}, {0.14443, 0.70072}, {0.12996, 0.75964}, {0.12502, 0.8012}, {0.09541, 0.86801}}, MOUNT = {{0.29611, 0.33879}, {0.28953, 0.39718}, {0.29117, 0.47767}, {0.25794, 0.56394}, {0.27308, 0.59182}, {0.29348, 0.57341}, {0.28887, 0.61655}, {0.28624, 0.6539}, {0.2994, 0.71808}, {0.26189, 0.78121}}, BEKAA = {{0.37836, 0.33405}, {0.35533, 0.43137}, {0.37606, 0.49976}, {0.32407, 0.55342}, {0.34052, 0.57867}, {0.35204, 0.62181}, {0.32703, 0.63233}, {0.32572, 0.76805}, {0.27341, 0.87064}}}, tracks = {LMOR = {{0.71045, 0.04264}, {0.73486, 0.04264}, {0.75928, 0.04264}, {0.78369, 0.04264}, {0.80811, 0.04264}, {0.83252, 0.04264}, {0.85693, 0.04264}, {0.88135, 0.04264}, {0.90576, 0.04264}, {0.93018, 0.04264}, {0.95459, 0.04264}}, STAB = {{0.71045, 0.09277}, {0.73486, 0.09277}, {0.75928, 0.09277}, {0.78369, 0.09277}, {0.80811, 0.09277}, {0.83252, 0.09277}, {0.85693, 0.09277}, {0.88135, 0.09277}, {0.90576, 0.09277}, {0.93018, 0.09277}, {0.95459, 0.09277}}, FUND = {{0.71045, 0.1429}, {0.73486, 0.1429}, {0.75928, 0.1429}, {0.78369, 0.1429}, {0.80811, 0.1429}, {0.83252, 0.1429}, {0.85693, 0.1429}, {0.88135, 0.1429}, {0.71045, 0.1696}, {0.73486, 0.1696}, {0.75928, 0.1696}, {0.78369, 0.1696}, {0.80811, 0.1696}, {0.83252, 0.1696}, {0.85693, 0.1696}, {0.88135, 0.1696}}, IMOR = {{0.71045, 0.21973}, {0.73486, 0.21973}, {0.75928, 0.21973}, {0.78369, 0.21973}, {0.80811, 0.21973}, {0.83252, 0.21973}, {0.85693, 0.21973}, {0.88135, 0.21973}, {0.90576, 0.21973}, {0.93018, 0.21973}, {0.95459, 0.21973}}, AIR = {{0.71045, 0.26986}, {0.73486, 0.26986}, {0.75928, 0.26986}, {0.78369, 0.26986}, {0.80811, 0.26986}, {0.83252, 0.26986}, {0.85693, 0.26986}}, US = {{0.71045, 0.31999}, {0.73486, 0.31999}, {0.75928, 0.31999}, {0.78369, 0.31999}, {0.80811, 0.31999}, {0.83252, 0.31999}, {0.85693, 0.31999}, {0.88135, 0.31999}, {0.90576, 0.31999}, {0.93018, 0.31999}, {0.95459, 0.31999}}}, patrons = {SYR = {{0.71045, 0.38639}, {0.73486, 0.38639}, {0.75928, 0.38639}, {0.78369, 0.38639}, {0.80811, 0.38639}}, PLO = {{0.71045, 0.43652}, {0.73486, 0.43652}, {0.75928, 0.43652}, {0.78369, 0.43652}, {0.80811, 0.43652}}, IRN = {{0.71045, 0.48665}, {0.73486, 0.48665}, {0.75928, 0.48665}}, RES = {{0.71045, 0.53678}, {0.73486, 0.53678}, {0.75928, 0.53678}, {0.78369, 0.53678}}}, factions = {LAF = {{0.71045, 0.60319}, {0.73486, 0.60319}, {0.75928, 0.60319}, {0.78369, 0.60319}}, LF = {{0.71045, 0.65332}, {0.73486, 0.65332}, {0.75928, 0.65332}, {0.78369, 0.65332}}, PSP = {{0.71045, 0.70345}, {0.73486, 0.70345}, {0.75928, 0.70345}, {0.78369, 0.70345}}, AMAL = {{0.71045, 0.75358}, {0.73486, 0.75358}, {0.75928, 0.75358}, {0.78369, 0.75358}}, LNM = {{0.71045, 0.80371}, {0.73486, 0.80371}, {0.75928, 0.80371}, {0.78369, 0.80371}}}, turns = {{0.71051, 0.85352}, {0.73505, 0.85352}, {0.75958, 0.85352}, {0.78412, 0.85352}, {0.80865, 0.85352}, {0.83319, 0.85352}, {0.85773, 0.85352}, {0.88226, 0.85352}, {0.9068, 0.85352}, {0.93134, 0.85352}, {0.95587, 0.85352}, {0.98041, 0.85352}, {0.71051, 0.87891}, {0.73505, 0.87891}, {0.75958, 0.87891}, {0.78412, 0.87891}, {0.80865, 0.87891}, {0.83319, 0.87891}, {0.85773, 0.87891}, {0.88226, 0.87891}, {0.9068, 0.87891}, {0.93134, 0.87891}, {0.95587, 0.87891}, {0.98041, 0.87891}, {0.71051, 0.9043}, {0.73505, 0.9043}, {0.75958, 0.9043}, {0.78412, 0.9043}, {0.80865, 0.9043}, {0.83319, 0.9043}, {0.85773, 0.9043}, {0.88226, 0.9043}, {0.9068, 0.9043}}}
-RULES_TEXT = [==[CEDARS UNDER FIRE - Lebanon against Israel, June 1982 - June 1985
-An original solo game. You lead Lebanon; the computer leads Israel.
+FRONTS = {{id = "COAST", name = "Coastal Road", short = "Coast", start = 6, gold = 5, spaces = {{name = "BEIRUT", flags = "cap"}, {name = "Khalde", flags = ""}, {name = "Damour", flags = ""}, {name = "Sidon", flags = "city"}, {name = "Tyre", flags = "city"}, {name = "Naqoura", flags = "gold"}, {name = "Nahariya", flags = "start"}, {name = "Acre", flags = "city"}, {name = "HAIFA", flags = "cap"}}}, {id = "MOUNT", name = "Mountain Road", short = "Mountain", start = 6, gold = 5, spaces = {{name = "BEIRUT", flags = "cap"}, {name = "Aley", flags = "mtn"}, {name = "Beiteddine", flags = "mtn"}, {name = "Jezzine", flags = "mtn"}, {name = "Nabatieh", flags = ""}, {name = "Beaufort", flags = "mtn gold"}, {name = "Marjayoun", flags = "start"}, {name = "Metula", flags = ""}, {name = "SAFED", flags = "cap mtn"}}}, {id = "BEKAA", name = "Bekaa Road", short = "Bekaa", start = 6, gold = 5, spaces = {{name = "BEIRUT", flags = "cap"}, {name = "Sofar", flags = "mtn"}, {name = "Chtaura", flags = ""}, {name = "Joub Jannine", flags = ""}, {name = "Rashaya", flags = "mtn"}, {name = "Hasbaya", flags = "mtn gold"}, {name = "Majdal Shams", flags = "start mtn"}, {name = "Katzrin", flags = ""}, {name = "TIBERIAS", flags = "cap"}}}}
+TRACKS = {{"LMOR", "Lebanese Morale", 0, 10}, {"FUND", "Funds", 0, 8}, {"DEP", "Syrian Dependency", 0, 10}, {"US", "US Pressure on Israel", 0, 6}, {"RESV", "Israeli Resolve", 0, 10}, {"RES", "Resistance", 0, 2}}
+COORDS = {fronts = {COAST = {{0.26156, 0.29565}, {0.25663, 0.35509}, {0.2484, 0.39455}, {0.22208, 0.4682}, {0.16319, 0.6197}, {0.14443, 0.70072}, {0.12996, 0.75964}, {0.12502, 0.8012}, {0.09541, 0.86801}}, MOUNT = {{0.26156, 0.29565}, {0.29611, 0.33879}, {0.28953, 0.39718}, {0.29117, 0.47767}, {0.25794, 0.56394}, {0.27308, 0.59182}, {0.29348, 0.57341}, {0.28887, 0.61655}, {0.26189, 0.78121}}, BEKAA = {{0.26156, 0.29565}, {0.33065, 0.33773}, {0.37836, 0.33405}, {0.35533, 0.43137}, {0.37606, 0.49976}, {0.32407, 0.55342}, {0.35204, 0.62181}, {0.32572, 0.76805}, {0.27341, 0.87064}}}, tracks = {LMOR = {{0.71094, 0.04219}, {0.73633, 0.04219}, {0.76172, 0.04219}, {0.78711, 0.04219}, {0.8125, 0.04219}, {0.83789, 0.04219}, {0.86328, 0.04219}, {0.88867, 0.04219}, {0.91406, 0.04219}, {0.93945, 0.04219}, {0.96484, 0.04219}}, FUND = {{0.71094, 0.09141}, {0.73633, 0.09141}, {0.76172, 0.09141}, {0.78711, 0.09141}, {0.8125, 0.09141}, {0.83789, 0.09141}, {0.86328, 0.09141}, {0.88867, 0.09141}, {0.91406, 0.09141}}, DEP = {{0.71094, 0.14062}, {0.73633, 0.14062}, {0.76172, 0.14062}, {0.78711, 0.14062}, {0.8125, 0.14062}, {0.83789, 0.14062}, {0.86328, 0.14062}, {0.88867, 0.14062}, {0.91406, 0.14062}, {0.93945, 0.14062}, {0.96484, 0.14062}}, US = {{0.71094, 0.18984}, {0.73633, 0.18984}, {0.76172, 0.18984}, {0.78711, 0.18984}, {0.8125, 0.18984}, {0.83789, 0.18984}, {0.86328, 0.18984}}, RESV = {{0.71094, 0.23906}, {0.73633, 0.23906}, {0.76172, 0.23906}, {0.78711, 0.23906}, {0.8125, 0.23906}, {0.83789, 0.23906}, {0.86328, 0.23906}, {0.88867, 0.23906}, {0.91406, 0.23906}, {0.93945, 0.23906}, {0.96484, 0.23906}}, RES = {{0.71094, 0.28828}, {0.73633, 0.28828}, {0.76172, 0.28828}}}, factions = {LF = {{0.71094, 0.35378}, {0.73633, 0.35378}, {0.76172, 0.35378}, {0.78711, 0.35378}, {0.8125, 0.35378}, {0.83789, 0.35378}}, PSP = {{0.71094, 0.40299}, {0.73633, 0.40299}, {0.76172, 0.40299}, {0.78711, 0.40299}, {0.8125, 0.40299}, {0.83789, 0.40299}}, AMAL = {{0.71094, 0.45221}, {0.73633, 0.45221}, {0.76172, 0.45221}, {0.78711, 0.45221}, {0.8125, 0.45221}, {0.83789, 0.45221}}, LNM = {{0.71094, 0.50143}, {0.73633, 0.50143}, {0.76172, 0.50143}, {0.78711, 0.50143}, {0.8125, 0.50143}, {0.83789, 0.50143}}, LAF = {{0.71094, 0.55065}, {0.73633, 0.55065}, {0.76172, 0.55065}, {0.78711, 0.55065}, {0.8125, 0.55065}, {0.83789, 0.55065}}}, eras = {{0.74731, 0.63646}, {0.84546, 0.63646}, {0.9436, 0.63646}}}
+RULES_TEXT = [==[CEDARS UNDER FIRE - a solitaire game of Lebanon, June 1982 - June 1985
+You defend Lebanon alone. An event deck drives the war.
 
 1. HOW TO WIN
-Difficulty: Easy gives Israel -1 attack and defence, Israeli Morale 9, you 8 Funds and +1 action a turn. Normal: Israeli Morale 10, 6 Funds. Hard: Israel +1 attack, 5 Funds.
-The game lasts 33 turns: weekly turns from 6 June to 26 September 1982, then two-month turns to June 1985.
 - TOTAL VICTORY (Israel reduced to a rump state): at any moment you hold two of Haifa, Safed and Tiberias.
-- MINOR VICTORY (stalemate): at the end, every front line is at its gold ring or closer to Israel.
-If Israeli Morale reaches 0, Israel's government falls: the IDF withdraws to the international border on every front, Israeli fortifications are removed and Israeli Morale resets to 3. The war goes on.
-- DEFEAT (occupation): at the end, Israel's line is still deeper than the gold ring on at least one front.
-- TOTAL DEFEAT (Lebanon reduced to a rump state): at once if Lebanese Morale reaches 0 or all three heartlands fall; or at the end if Beirut has fallen and either another heartland has fallen or Stability is 2 or less.
+- MINOR VICTORY (stalemate): the last card, The security zone (June 1985), is drawn and every Israeli army is at its gold ring or further back.
+- DEFEAT (occupation): the last card is drawn and any Israeli army is deeper than its gold ring. Also at once if Syrian Dependency reaches 10 (Lebanon becomes a Syrian protectorate).
+- TOTAL DEFEAT (Lebanon reduced to a rump state): at once if an Israeli army enters Beirut, if Morale reaches 0, or if three factions are in revolt.
+Difficulty: Easy gives Israeli armies -1 strength, Israeli Resolve 8, US Pressure 2, Morale 8 and 5 Funds. Normal: Israeli Resolve 10, Morale 7, 4 Funds. Hard: Israeli armies +1 strength, Israeli Resolve 10, Morale 6, 3 Funds.
 
-2. THE FRONTS
-There are three fronts: the Coastal Road (Beirut to Haifa), the Mountain Road (Aley to Safed) and the Bekaa Valley (Chtaura to Tiberias). Each is a tug of war. Its marker sits on the contested space; Lebanon holds the spaces below it, Israel the spaces above it.
-- Squares at the ends are heartlands. If the attacker wins while the line is on an end square, that heartland falls.
-  Beirut falls: Lebanese Morale -3, Stability -1. Aley falls: Morale -1, Stability -1 (the Beirut-Damascus highway is cut). Chtaura falls: Morale -1, Syria -1. Each fall gives Israel +1 Morale.
-  A Lebanese end square in Israeli hands can be retaken by attacking.
-- Beirut is BESIEGED while the Coastal line is on Beirut (Morale -1 when it happens, -1 more every third turn of the siege).
-- Key spaces: Lebanon loses 1 Morale when Israel takes one, and regains it when it is won back.
-- Crossing into Israel on a front for the first time: Lebanese Morale +1, Israeli Morale -1. Taking an Israeli end square: Israeli Morale -2.
+2. THE ROADS
+Three roads lead to Beirut: the Coastal Road (from Haifa), the Mountain Road (from Safed) and the Bekaa Road (from Tiberias). Spaces are numbered from Beirut (0) to the Israeli city (8). Each road holds one Israeli army marker, starting on space 6 (red dashed ring).
+- An Israeli ADVANCE moves an army one space towards Beirut. Advancing into a Mountain space stalls on a die roll of 1. If the army takes Sidon or Tyre, Morale -1.
+- If an army would enter Beirut, Lebanon falls - unless Beirut is protected (US Pressure 4+, or peacekeepers are in the city), or the PLO is still in the city and you roll 3 or more on a die. Then the city is shelled instead: US Pressure +1, and Morale -1 (only once per card).
+- A Syrian brigade on the road cancels one advance there, and is spent.
+- Your OFFENSIVE pushes an army back one space. Pushing it past its Israeli city takes the city (Israeli Resolve -2), but you may only attack a city while Israeli Resolve is 3 or less.
+- The gold ring (space 5: Naqoura, Beaufort, Hasbaya) is the border strip Israel held from 1985.
 
-3. COMBAT
-Attacker rolls d6 + attack strength, defender rolls d6 + defence strength. The attacker wins only if strictly higher; then the line moves one space towards the defender. The panel shows every chance as a percentage.
-Israeli attack: 4 (3 from November 1982) + a third of its Air Superiority (rounded down: +1 at 3, +2 at 6) + difficulty; +1 on Coast and Mountain if the Lebanese Forces have defected (loyalty 0); -1 if Israeli Morale is 3 or less.
-Lebanese defence: front base (Coast 1, Mountain 2, Bekaa 2) + fortifications + terrain + faction and patron bonuses; -1 if Lebanese Morale is 2 or less; -1 if Stability is 0.
-Lebanese attack: 1 + bonuses + Resistance (up to +2, from November 1982, only while Israel holds Lebanese soil on that front); -1 when attacking from the border into Israel; -1 if Israeli Air is 5+; -1 if Lebanese Morale is 3 or less.
-Israeli defence: 2 + fortifications + terrain (-1 on Easy); +1 at the border or inside Israel; +1 if Air is 4+; -1 if Israeli Morale is 3 or less.
-Terrain: Mountain space +1 to whichever side defends. City +1 to its owner's defender (Beirut +3). End squares +1 to their owner's defender. The PLO adds +1 more in Beirut while any of it remains.
-Fortifications: up to +2 per side per front. Each Israeli attack on a front removes one Lebanese fortification. A successful Lebanese attack removes one Israeli fortification.
-Casualties: every failed Israeli attack and every successful Lebanese attack costs Israel 1 casualty. Every 4 casualties cost Israel 1 Morale (every 5 from November 1982).
+3. A TURN
+a) Draw the next card. Its effects happen at once. Some cards ask you to choose.
+b) Israeli initiative: roll a die. The table depends on the era:
+   Era I (Invasion): 1-3 Coast, 4-5 Mountain, 6 Bekaa.
+   Era II (Occupation): 1-2 Coast, 3-4 Mountain, 5 Bekaa, 6 Coast.
+   Era III (Withdrawal): 1-2 Coast, 3 Mountain, 4 Bekaa, 5-6 no attack.
+   While Israeli Resolve is 3 or less, a 5 or 6 means no attack. After the cabinet votes to withdraw, Israel stops attacking.
+   The chosen army advances one space. In Era I, roll a second die: on 4-6 Israel rolls initiative a second time.
+c) Spend the actions printed on the card (+1 while the Lebanese Army's unrest is 1 or less; -1 if it is in revolt; never fewer than 1).
+d) Press END TURN for upkeep.
 
-4. TURN SEQUENCE
-a) Events: dated historical events happen on their turn; on other turns there is a 65% chance of a random event. Some events let you choose.
-b) Israel's turn: the computer spends its actions (4 a turn to September 1982, then 3; -1 at US Pressure 5+, -1 more at 8+, -1 if Israeli Morale is 3 or less).
-c) Your turn: spend your actions (2, or 3 on Easy; +1 if the Lebanese Army is loyal at 2+, +1 if Stability is 7+), then press END TURN.
-d) Upkeep: income, siege, occupation, casualties, instability.
+4. ACTIONS
+- Offensive (1 action, at most one per road per card): roll a die and add your modifiers; you succeed if the total beats the army's strength. A roll of 1 always fails and costs 1 Morale. Every 3 successes cost Israel 1 Resolve.
+- Syrian brigade (1 action): put a brigade on a road (one per road). +1 to offensives there; it cancels the next advance on that road, then it is spent. Syrian Dependency +1.
+- Concede (1 action, 1 Fund): a faction's unrest -1. A concession to the Lebanese Forces angers one of the Druze PSP, Amal or Murabitun on a die roll of 1-2; a concession to anyone else angers the Lebanese Forces on a 1.
+- Repress (1 action): a faction's unrest -2, Morale -1, and Lebanese Army unrest +1 (unless you repress the army).
+- Appeal to Washington (1 action, 1 Fund, once per card): US Pressure +1.
+- Gulf loans (1 action, once per card): Funds +2.
+- Rally (1 action, 1 Fund, once per card): Morale +1.
+- PLO evacuation (1 action; after the Habib card, with the Coastal army at Damour or Khalde): the PLO leaves (its +1 is lost), peacekeepers protect Beirut for 4 cards, US Pressure +2, Murabitun/LNM unrest +1.
 
-5. YOUR ACTIONS
-- Attack a front (1 action).
-- Fortify a front (1 action, 1 Fund): +1 defence, up to +2.
-- Negotiate with a faction (1 action, 2 Funds, once per faction per turn): loyalty +1.
-- More Syrian troops (1 action, 2 Funds, once a turn): Syria +1, US Pressure -1; Stability -1 when Syria reaches 3 or more.
-- Syrian SAMs (1 action, 2 Funds, once a turn, needs Syria 3+): Israeli Air -1.
-- Appeal to Washington (1 action, 1 Fund, once a turn): US Pressure +1.
-- PLO evacuation deal (1 action; after Habib's mission, while the Coastal line is at Khalde or Beirut): the PLO leaves (its bonus is lost), peacekeepers protect Beirut for 3 turns, US Pressure +2, Stability +1, Israeli Morale +1.
-- Accept Iranian support (1 action, once a turn, after the Revolutionary Guards event): Iran +1 (+1 Fund a turn, +1 to raids), Stability -1, US Pressure -1.
-- Rally (1 action, 2 Funds, once a turn): Lebanese Morale +1.
-- Emergency taxes (no action, once a turn): Funds +3, Stability -1.
-- Resistance raid (1 action; from November 1982, with Resistance 1+, while Israel holds Lebanese soil): d6 + Resistance + Iran (+1 if Amal is at 2+): 7+ = 1 casualty, 10+ = 2.
+5. ISRAELI STRENGTH AND YOUR MODIFIERS
+Israeli army strength: 4; +1 on its start space or further back; +1 more on the Israeli city; Bekaa +1 in Era I after Mole Cricket 19; Coast and Mountain +1 if the Lebanese Forces revolt; difficulty -1/0/+1.
+Your modifiers:
+- PLO (until it leaves): +1 Coast and Mountain.
+- Syrian brigade on that road: +1.
+- Bekaa: +1 if Syrian Dependency is 3 or more (the Syrian army), +1 if Syria fought on in June 1982, +1 after Soviet resupply.
+- Druze PSP calm (unrest 2 or less): +1 Mountain. In revolt: -1 Mountain.
+- Amal calm, from Era II: +1 Coast and Mountain. In revolt: -1 Coast.
+- Murabitun/LNM calm: +1 Coast when the army is at Damour or Khalde.
+- Resistance (0-2), from Era II, against armies at the gold ring or deeper: +1 per level (-1 after the Iron Fist).
+- Morale 3 or less: -1.
 
-6. FACTIONS (loyalty 0-3)
-- Lebanese Army: 2+ gives +1 action; 3 gives +1 defence when a line is at a front's last two Lebanese spaces (0 or 1).
-- Lebanese Forces: 2+ gives +1 Coastal defence at Damour, Khalde and Beirut. At 0 they fight beside the IDF: Israel +1 attack on Coast and Mountain.
-- Druze PSP: 2+ gives +1 attack and defence on the Mountain Road; 3 gives another +1 defence there.
-- Amal: 2+ gives +1 attack and defence on Coast and Mountain at Sidon/Nabatieh and further south, and +1 to raids.
-- Murabitun / LNM: 2+ gives +1 Coastal defence at Damour, Khalde and Beirut.
-Any of the Army, PSP, Amal or Murabitun at 0 costs 1 Stability in upkeep. While Stability is 2 or less, a random faction loses 1 loyalty each upkeep.
+6. FACTIONS
+Five factions have unrest from 0 to 5: Lebanese Forces, Druze PSP, Amal, Murabitun/LNM and the Lebanese Army. At 5 a faction revolts in upkeep and stays in revolt: Morale -1 (-2 for the Murabitun/LNM), and it loses its bonus or gives a penalty (see section 5; a revolting army costs you an action every card). Three revolts end the game.
+The Lebanese Forces' unrest also rises by 1 whenever Syrian Dependency rises to 6 or more, and in every upkeep while it is 7 or more.
 
-7. PATRONS AND TRACKS
-- Syria (0-4): Bekaa attack and defence + (Syria - 1); at 0, Bekaa defence -1. At 3+, Mountain defence +1.
-- PLO (0-4): at 2+, +1 attack and defence on Coast and Mountain.
-- US Pressure (0-10): 5+ Israel -1 action; 8+ another -1 and Beirut cannot be attacked; 10 Israel -1 Morale each upkeep. Every Israeli attack on Khalde or Beirut adds 1 (an assault on Beirut itself adds 2). US Pressure falls by 1 in every upkeep.
-- Israeli Air Superiority (0-6): +1 to every Israeli attack at 3+, +2 at 6. 4+ gives Israel +1 defence; 5+ gives Lebanese attacks -1. Israel can raise it by air strikes.
-- Iran (0-2) and Resistance (0-3) unlock through events.
-- Beirut is also protected while peacekeepers are there (the evacuation deal, or the Multinational Force from September 1982 to February 1984) and on the turn of Reagan's call.
+7. UPKEEP
+- Pay the army: Funds -1. If you have no Funds, Morale -1 instead.
+- From Era II, if the Israeli armies are 9 or more spaces deeper than their gold rings in total, Israeli Resolve -1.
+- Lebanese Forces unrest +1 if Syrian Dependency is 7+.
+- Factions at unrest 5 revolt.
+- Peacekeeper and ceasefire timers count down.
+- If Israeli Resolve is 0, Israel's will breaks: every army falls back up to 2 spaces, but no further than its gold ring, and Resolve resets to 5.
 
-8. UPKEEP
-If Israel took no ground during its turn, Lebanese Morale +1 (up to 8).
-Funds +2, +1 if the port of Beirut is open (Coastal line beyond Beirut), +1 per Iran level, +1 if Stability is 6+ (maximum 15).
-From November 1982 the occupation costs Israel 1 Morale a turn if its lines are, in total, 8 or more spaces deeper than the gold rings (5 on Easy, 9 on Hard), and 2 Morale if 4 more than that.
-From November 1982, if Israel holds 4 or fewer spaces beyond the gold rings in total, Israeli Morale +1 (up to 8).
-Israeli fortifications may be withdrawn (30% each). The Bekaa ceasefire and peacekeeper timers count down.
+8. THE DECK
+42 cards in three eras. Each era opens with fixed cards (Operation Peace for Galilee and Mole Cricket 19; Amin Gemayel and the Multinational Force; the West Beirut uprising), the rest are shuffled, and the last card is always The security zone.
 
-9. HOW ISRAEL PLAYS
-In 1982 the IDF attacks where its chance times the value of the objective is best (Beirut first), and calls air strikes when its odds are poor. From November 1982 it presses only good attacks while its Morale and US patience last, fortifies against your strongest front, and pulls back towards the security zone when the occupation becomes too costly. When the occupation becomes too costly (Morale 5 or less with lines 8 or more spaces beyond the gold rings) it pulls back towards them. If its Morale falls to 2 or less it withdraws step by step. The January 1985 cabinet vote can order a withdrawal to the gold rings.
-
-10. TIPS
-- The first weeks decide the siege of Beirut. Fortify the coast and get the Lebanese Forces and Murabitun loyal before Israel reaches Damour.
-- Every attack on Beirut raises US Pressure. A long siege can paralyse the IDF, but costs you Morale.
-- Syria is strong in the Bekaa, but every extra brigade costs you American goodwill and, past 3, Stability.
-- From late 1982 the war becomes one of attrition: raids and occupation costs drain Israeli Morale.
+9. TIPS
+- The first weeks decide Beirut. Get US Pressure to 4 or put Syrian brigades on the Coastal Road before the army reaches Khalde.
+- Every Syrian brigade buys time but draws Lebanon closer to Damascus and angers the Lebanese Forces.
+- From Era II the war turns: the Resistance and the cost of occupation wear down Israeli Resolve. Use it to clear the roads back to the gold rings before June 1985.
 - Total victory is meant to be very hard.
 
-Historical note: the events and places are real, the numbers are a game abstraction. The game takes no side on the politics of the war; it models the pressures each government faced.
+Historical note: the events and places are real; the numbers are a game abstraction. The game takes no side on the politics of the war; it models the pressures Lebanon's government faced.
 ]==]
 
+FACTION_ORDER = {"LF", "PSP", "AMAL", "LNM", "LAF"}
 FACTION_INFO = {
-    LAF = {name = "Lebanese Army", eff = "2+: +1 action point. 3: +1 defence when a front is at its last two spaces."},
-    LF = {name = "Lebanese Forces", eff = "2+: +1 Coastal defence near Beirut. At 0 they fight beside the IDF: Israel +1 attack on Coast and Mountain."},
-    PSP = {name = "Druze PSP", eff = "2+: +1 attack and defence on the Mountain Road. 3: another +1 defence there."},
-    AMAL = {name = "Amal", eff = "2+: +1 attack and defence on Coast and Mountain south of Sidon/Nabatieh, +1 to raids."},
-    LNM = {name = "Murabitun / LNM", eff = "2+: +1 Coastal defence in and near West Beirut."},
+    LF = {name = "Lebanese Forces", eff = "Concessions to them anger the others. Rises when Syrian Dependency is 7+. REVOLT: they fight beside the IDF (Israeli armies +1 on Coast and Mountain)."},
+    PSP = {name = "Druze PSP", eff = "At unrest 2 or less: +1 to Mountain offensives. REVOLT: -1 to Mountain offensives."},
+    AMAL = {name = "Amal", eff = "From Era II, at unrest 2 or less: +1 to Coast and Mountain offensives. REVOLT: -1 to Coast offensives."},
+    LNM = {name = "Murabitun / LNM", eff = "At unrest 2 or less: +1 to Coastal offensives at Khalde and Damour. REVOLT: Morale -1 more."},
+    LAF = {name = "Lebanese Army", eff = "At unrest 1 or less: +1 action every card. Rises when you repress another faction. REVOLT: -1 action every card."},
 }
-FACTION_ORDER = {"LAF", "LF", "PSP", "AMAL", "LNM"}
 RESULT_TEXT = {
-    rump_leb = {"TOTAL DEFEAT", "Lebanon is reduced to a rump state. Beirut is in Israeli hands and the government has lost control of the country."},
-    collapse = {"TOTAL DEFEAT", "The coalition has collapsed. Lebanon's government can no longer fight, and Israel dictates terms to a rump state."},
-    occupied = {"DEFEAT", "Lebanon survives, but Israeli troops still hold Lebanese towns beyond the border strip. The country remains occupied."},
+    rump_leb = {"TOTAL DEFEAT", "An Israeli army has entered Beirut. Lebanon is reduced to a rump state under a government Israel chooses."},
+    collapse = {"TOTAL DEFEAT", "The Lebanese state has collapsed. With its factions in revolt and its people exhausted, Lebanon is reduced to a rump state."},
+    protect = {"DEFEAT", "Damascus now runs Lebanon's army and foreign policy. Lebanon survives as a Syrian protectorate, occupied in all but name."},
+    occupied = {"DEFEAT", "Lebanon survives, but in June 1985 Israeli troops still hold Lebanese towns beyond the border strip. The country remains occupied."},
     stalemate = {"MINOR VICTORY", "Stalemate. Israel holds no more than the border strip, and Lebanon's government and capital still stand."},
-    rump_isr = {"TOTAL VICTORY", "The war has turned completely. Lebanese and allied forces hold northern Israel, and Israel is left as a rump state."},
+    rump_isr = {"TOTAL VICTORY", "The war has turned completely. Lebanese and allied forces hold two of northern Israel's cities, and Israel is left as a rump state."},
+}
+INITIATIVE = {
+    {"COAST", "COAST", "COAST", "MOUNT", "MOUNT", "BEKAA"},
+    {"COAST", "COAST", "MOUNT", "MOUNT", "BEKAA", "COAST"},
+    {"COAST", "COAST", "MOUNT", "BEKAA", false, false},
 }
 
 ----------------------------------------------------------------- state
 function freshState()
     local s = {
-        version = VERSION, stage = "setup", diff = "normal", turn = 1, phase = 1,
-        lmor = 8, stab = 5, fund = 6, imor = 8, air = 3, us = 1,
-        syr = 3, plo = 3, irn = 0, res = 0,
-        fac = {LAF = 2, LF = 1, PSP = 2, AMAL = 1, LNM = 2},
-        p = {}, lfort = {}, ifort = {}, lost = {}, crossed = {},
-        ap = 0, used = {}, icas = 0, siege = 0, freeze = 0, mnfT = 0, mnf = false, reagan = false,
-        habib = false, iranOpen = false, bashir = false, may17 = false, withdraw = false,
-        isrBonusAP = 0, raidMalus = 0, firedEv = {}, queue = {}, pending = nil, report = {},
-        log = {}, chron = {}, result = nil, built = false, flip = 1, guids = {}, aiLeb = false,
+        version = VERSION, stage = "setup", diff = "normal", era = 1, deck = {}, drawn = 0, card = nil,
+        lmor = 7, fund = 4, dep = 1, us = 1, resv = 10, res = 0,
+        unrest = {LF = 2, PSP = 1, AMAL = 2, LNM = 1, LAF = 1}, revolted = {},
+        p = {}, brig = {},
+        plo = true, habib = false, mnfT = 0, mnf = false, freeze = 0, withdrawn = false,
+        flags = {}, succ = 0, ap = 0, used = {}, cardLog = {}, init = "",
+        log = {}, chron = {}, result = nil, guids = {}, flip = 1,
     }
-    for _, f in ipairs(FRONTS) do
-        s.p[f.id] = f.start; s.lfort[f.id] = 0; s.ifort[f.id] = 0; s.lost[f.id] = {}; s.crossed[f.id] = false
-    end
+    for _, f in ipairs(FRONTS) do s.p[f.id] = f.start; s.brig[f.id] = false end
     return s
 end
 
@@ -141,220 +130,177 @@ function clamp(v, a, b) if v < a then return a elseif v > b then return b end re
 function front(id) for _, f in ipairs(FRONTS) do if f.id == id then return f end end end
 function has(flags, w) return string.find(" " .. flags .. " ", " " .. w .. " ", 1, true) ~= nil end
 function d6() return math.random(1, 6) end
-function nsp(f) return #f.spaces end
+function sp(f, p) return f.spaces[p + 1] end
+LIMITS = {lmor = 10, fund = 8, dep = 10, us = 6, resv = 10, res = 2}
 
 function log(msg, chron)
     table.insert(S.log, msg)
     while #S.log > 60 do table.remove(S.log, 1) end
-    if chron ~= false then table.insert(S.chron, TURNS[math.min(S.turn, #TURNS)] .. ": " .. msg) end
+    if S.cardLog then table.insert(S.cardLog, msg) end
+    if chron ~= false then
+        local c = S.card and CARDS[S.card]
+        table.insert(S.chron, (c and c.date or "") .. ": " .. msg)
+    end
 end
 
-function add(key, v, lo, hi)
-    S[key] = clamp(S[key] + v, lo or 0, hi or ({lmor = 10, stab = 10, fund = 15, imor = 10, air = 6, us = 10, syr = 4, plo = 4, irn = 2, res = 3})[key] or 99)
+function add(key, v)
+    local old = S[key]
+    S[key] = clamp(S[key] + v, 0, LIMITS[key])
+    if key == "dep" and S[key] >= 6 and S[key] > old then unrest("LF", 1, true) end
 end
-function addFac(id, v) S.fac[id] = clamp(S.fac[id] + v, 0, 3) end
+
+function unrest(id, v, quiet)
+    if S.revolted[id] then return end
+    S.unrest[id] = clamp(S.unrest[id] + v, 0, 5)
+    if not quiet and v ~= 0 then log(FACTION_INFO[id].name .. " unrest " .. (v > 0 and "+" or "") .. v .. " (now " .. S.unrest[id] .. ").", false) end
+end
+function calm(id) return not S.revolted[id] and S.unrest[id] <= 2 end
+function revolts() local n = 0 for _, id in ipairs(FACTION_ORDER) do if S.revolted[id] then n = n + 1 end end return n end
 function diffMod() return ({easy = -1, normal = 0, hard = 1})[S.diff] or 0 end
-function lineName(f)
+
+function posName(f)
     local p = S.p[f.id]
-    if p < 0 then return f.spaces[1].name .. " FALLEN" end
-    if p >= nsp(f) then return f.spaces[nsp(f)].name .. " FALLEN" end
-    return f.spaces[p + 1].name
+    if p >= #f.spaces then return sp(f, #f.spaces - 1).name .. " TAKEN" end
+    return sp(f, p).name
 end
-function sp(f, p) return f.spaces[p + 1] end
-function besieged() return S.p.COAST == 0 end
-function beirutProtected() return S.mnfT > 0 or S.mnf or S.reagan or S.us >= 8 end
-function deep()
+function beirutProtected() return S.mnfT > 0 or S.mnf or S.us >= 4 end
+function depth()
     local d = 0
-    for _, f in ipairs(FRONTS) do d = d + math.max(0, f.sz - S.p[f.id]) end
+    for _, f in ipairs(FRONTS) do d = d + math.max(0, f.gold - S.p[f.id]) end
     return d
 end
-function occupiedSoil(f) return S.p[f.id] < f.border end
+function citiesTaken() local n = 0 for _, f in ipairs(FRONTS) do if S.p[f.id] >= #f.spaces then n = n + 1 end end return n end
 
------------------------------------------------------------------ strengths
-function terrainFor(f, defender)
-    local p = S.p[f.id]
-    if p < 0 or p >= nsp(f) then return 1 end
-    local s = sp(f, p)
-    local b = 0
-    if has(s.flags, "mtn") then b = b + 1 end
-    if has(s.flags, "city") then
-        local lebSide = p < f.border
-        if (defender == "L" and lebSide) or (defender == "I" and not lebSide) then
-            b = b + ((s.name == "BEIRUT") and 3 or 1)
+----------------------------------------------------------------- Israeli advances
+function advance(fid, n, why)
+    local f = front(fid)
+    for _ = 1, (n or 1) do
+        if S.result then return end
+        local p = S.p[fid]
+        if fid == "BEKAA" and S.freeze > 0 then log("The Bekaa ceasefire holds: no advance."); return end
+        if S.brig[fid] then
+            S.brig[fid] = false
+            log("A Syrian brigade blunts the Israeli advance on the " .. f.name .. " (brigade spent).")
+            return
+        end
+        local np = p - 1
+        if np == 0 then
+            local held = (not beirutProtected()) and S.plo and d6() >= 3
+            if held then log("Israeli troops probe West Beirut, but the PLO and its allies hold the city.") end
+            if beirutProtected() or held then
+                add("us", 1)
+                if not S.used.shelled then S.used.shelled = true; add("lmor", -1); log("Beirut is shelled but not stormed. Morale -1, US Pressure +1.")
+                else log("Beirut is shelled again but not stormed. US Pressure +1.") end
+                return
+            end
+            S.p[fid] = 0
+            log("THE " .. string.upper(f.short) .. " ARMY ENTERS BEIRUT.")
+            S.result = "rump_leb"
+            return
+        end
+        local target = sp(f, np)
+        if has(target.flags, "mtn") and d6() == 1 then
+            log("The advance on " .. target.name .. " stalls in the mountains.")
+            return
+        end
+        S.p[fid] = np
+        if p >= #f.spaces then log("Israel retakes " .. sp(f, #f.spaces - 1).name .. ".") end
+        log("Israeli army on the " .. f.name .. " advances to " .. target.name .. (why and (" (" .. why .. ")") or "") .. ".")
+        if has(target.flags, "city") and np < f.gold then add("lmor", -1); log(target.name .. " falls (Morale -1).") end
+    end
+end
+
+function pushBack(fid, n, why)
+    local f = front(fid)
+    for _ = 1, (n or 1) do
+        if S.p[fid] >= #f.spaces then return end
+        S.p[fid] = S.p[fid] + 1
+        if S.p[fid] >= #f.spaces then
+            add("resv", -2)
+            log(sp(f, #f.spaces - 1).name .. " IS TAKEN by Lebanese and allied forces. Israeli Resolve -2.")
+        else
+            log("Israeli army on the " .. f.name .. " falls back to " .. posName(f) .. (why and (" (" .. why .. ")") or "") .. ".")
         end
     end
-    if has(s.flags, "cap") then
-        local lebSide = p < f.border
-        if (defender == "L" and lebSide) or (defender == "I" and not lebSide) then b = b + 1 end
+end
+
+function rollInitiative()
+    if S.withdrawn and S.era == 3 then S.init = "Israel is withdrawing: no initiative."; log(S.init); return end
+    local r = d6()
+    local fid = INITIATIVE[S.era][r]
+    if S.resv <= 3 and r >= 5 then fid = false end
+    if not fid then
+        S.init = "Israeli initiative: rolled " .. r .. ", no attack."
+        log(S.init)
+        return
     end
-    return b
+    S.init = "Israeli initiative: rolled " .. r .. ", the " .. front(fid).name .. " army attacks."
+    log(S.init)
+    advance(fid, 1)
 end
 
-function isrAtk(f)
-    local a = (S.phase == 1) and 4 or 3
-    a = a + math.floor(S.air / 3) + diffMod()
-    if S.fac.LF == 0 and (f.id == "COAST" or f.id == "MOUNT") then a = a + 1 end
-    if S.imor <= 3 then a = a - 1 end
-    return a
+function initiativePhase()
+    rollInitiative()
+    if S.era == 1 and not S.result and d6() >= 4 then
+        local first = S.init
+        rollInitiative()
+        S.init = first .. " Second roll: " .. string.gsub(S.init, "Israeli initiative: ", "")
+    end
 end
 
-function lebDef(f)
+----------------------------------------------------------------- offensives
+function israeliStrength(f)
     local p = S.p[f.id]
-    local d = f.base + S.lfort[f.id] + terrainFor(f, "L")
-    if S.fac.LAF >= 3 and p <= 1 then d = d + 1 end
-    if f.id == "COAST" then
-        if S.fac.LF >= 2 and p <= 2 then d = d + 1 end
-        if S.fac.LNM >= 2 and p <= 2 then d = d + 1 end
+    local s = ((S.era == 2) and 5 or 4) + diffMod()
+    if p >= f.start then s = s + 1 end
+    if p >= f.start + 1 then s = s + 1 end
+    if p == #f.spaces - 1 then s = s + 1 end
+    if f.id == "BEKAA" and S.flags.air and S.era == 1 then s = s + 1 end
+    if S.revolted.LF and (f.id == "COAST" or f.id == "MOUNT") then s = s + 1 end
+    return s
+end
+
+function lebMods(f)
+    local p = S.p[f.id]
+    local m, why = 0, {}
+    local function b(v, w) m = m + v; table.insert(why, (v > 0 and "+" or "") .. v .. " " .. w) end
+    if S.plo and (f.id == "COAST" or f.id == "MOUNT") then b(1, "PLO") end
+    if S.brig[f.id] then b(1, "Syrian brigade") end
+    if f.id == "BEKAA" then
+        if S.dep >= 3 then b(1, "Syrian army") end
+        if S.flags.fightOn then b(1, "Syria fights on") end
+        if S.flags.soviet then b(1, "Soviet arms") end
     end
     if f.id == "MOUNT" then
-        if S.fac.PSP >= 2 then d = d + 1 end
-        if S.fac.PSP >= 3 then d = d + 1 end
-        if S.syr >= 3 then d = d + 1 end
+        if calm("PSP") then b(1, "Druze PSP") elseif S.revolted.PSP then b(-1, "PSP revolt") end
     end
-    if (f.id == "COAST" or f.id == "MOUNT") then
-        if S.fac.AMAL >= 2 and p >= 3 then d = d + 1 end
-        if S.plo >= 2 then d = d + 1 end
-        if f.id == "COAST" and p == 0 and S.plo >= 1 then d = d + 1 end
+    if (f.id == "COAST" or f.id == "MOUNT") and S.era >= 2 and calm("AMAL") then b(1, "Amal") end
+    if f.id == "COAST" and S.revolted.AMAL then b(-1, "Amal revolt") end
+    if f.id == "COAST" and p <= 2 and calm("LNM") then b(1, "Murabitun") end
+    if S.era >= 2 and S.res > 0 and p <= f.gold then
+        local r = S.res - (S.flags.ironfist and 1 or 0)
+        if r > 0 then b(r, "Resistance") end
     end
-    if f.id == "BEKAA" then
-        if S.syr == 0 then d = d - 1 else d = d + (S.syr - 1) end
-    end
-    if S.lmor <= 2 then d = d - 1 end
-    if S.stab == 0 then d = d - 1 end
-    return d
+    if S.lmor <= 3 then b(-1, "low Morale") end
+    return m, table.concat(why, ", ")
 end
 
-function lebAtk(f)
-    local p = S.p[f.id]
-    local a = 1
-    if f.id == "MOUNT" and S.fac.PSP >= 2 then a = a + 1 end
-    if (f.id == "COAST" or f.id == "MOUNT") then
-        if S.fac.AMAL >= 2 and p >= 3 then a = a + 1 end
-        if S.plo >= 2 then a = a + 1 end
-    end
-    if f.id == "BEKAA" then a = a + math.max(0, S.syr - 1) end
-    if S.phase == 2 and occupiedSoil(f) then a = a + math.min(S.res, 2) end
-    if p >= f.border then a = a - 1 end
-    if S.air >= 5 then a = a - 1 end
-    if S.lmor <= 3 then a = a - 1 end
-    return a
-end
-
-function isrDef(f)
-    local p = S.p[f.id]
-    local d = 2 + S.ifort[f.id] + terrainFor(f, "I") + math.min(0, diffMod())
-    if p >= f.border then d = d + 1 end
-    if S.air >= 4 then d = d + 1 end
-    if S.imor <= 3 then d = d - 1 end
-    return d
-end
-
--- chance that d6 + a beats d6 + d (strictly)
-function chance(a, d)
+function chanceOf(mods, str)
     local w = 0
-    for i = 1, 6 do for j = 1, 6 do if i + a > j + d then w = w + 1 end end end
-    return w / 36
+    for r = 2, 6 do if r + mods > str then w = w + 1 end end   -- a natural 1 always fails
+    return w / 6
 end
 function pct(x) return math.floor(x * 100 + 0.5) .. "%" end
+function offChance(f) return chanceOf((lebMods(f)), israeliStrength(f)) end
 
-function lebCanAttack(f)
-    if S.p[f.id] >= nsp(f) then return false, "Nothing left to take on this front." end
-    if f.id == "BEKAA" and S.freeze > 0 then return false, "The Syrian-Israeli ceasefire freezes the Bekaa." end
-    return true
-end
-function isrCanAttack(f)
-    if S.p[f.id] < 0 then return false end
-    if f.id == "BEKAA" and S.freeze > 0 then return false end
-    if f.id == "COAST" and S.p.COAST == 0 and beirutProtected() then return false end
-    return true
-end
-
------------------------------------------------------------------ moving the line
-function moveLine(f, dir, why)
-    local old = S.p[f.id]
-    local new = old + dir
-    S.p[f.id] = new
-    if dir < 0 then
-        -- Israel took space `old`
-        local s = sp(f, old)
-        if s and old < f.border and has(s.flags, "key") then
-            add("lmor", -1); S.lost[f.id][tostring(old)] = true
-            log("Lebanon loses " .. s.name .. " (Morale -1).")
-        end
-        if new < 0 then
-            if f.id == "COAST" then add("lmor", -3); add("stab", -1); log("BEIRUT HAS FALLEN. Lebanese Morale -3, Stability -1.")
-            elseif f.id == "MOUNT" then add("lmor", -1); add("stab", -1); log("Aley falls: the Beirut-Damascus highway is cut. Lebanese Morale -1, Stability -1.")
-            else add("lmor", -1); add("syr", -1); log("Chtaura falls: Syrian forces are driven from the Bekaa. Lebanese Morale -1, Syria -1.") end
-            add("imor", 1)
-        elseif new == 0 and f.id == "COAST" then
-            add("lmor", -1); log("Beirut is besieged (Morale -1).")
-        end
-    else
-        -- Lebanon took space `old` (or Israel withdrew from it)
-        local s = sp(f, old)
-        if old >= 0 and s and S.lost[f.id][tostring(old)] then
-            S.lost[f.id][tostring(old)] = nil; add("lmor", 1); log(s.name .. " is back in Lebanese hands (Morale +1).")
-        end
-        if old == f.border and not S.crossed[f.id] then
-            S.crossed[f.id] = true; add("lmor", 1); add("imor", -1)
-            log("Lebanese forces cross into Israel on the " .. f.name .. ". Lebanese Morale +1, Israeli Morale -1.")
-        end
-        if new >= nsp(f) then
-            add("imor", -2); log(sp(f, nsp(f) - 1).name .. " falls to Lebanese forces. Israeli Morale -2.")
-        end
-        if old == -1 and f.id == "COAST" then add("lmor", 2); log("Beirut is liberated (Morale +2).") end
-    end
-end
-
-function resolveAttack(side, f, extra, say)
-    extra = extra or 0
-    say = say or log
-    local a, d
-    if side == "I" then a = isrAtk(f) + extra; d = lebDef(f) else a = lebAtk(f) + extra; d = isrDef(f) end
-    local ra, rd = d6(), d6()
-    local win = ra + a > rd + d
-    local wasNearBeirut = (f.id == "COAST" and S.p.COAST <= 1)
-    local storm = (side == "I" and f.id == "COAST" and S.p.COAST == 0)
-    local who = (side == "I") and "Israeli" or "Lebanese"
-    local target = (S.p[f.id] >= 0 and S.p[f.id] < nsp(f)) and sp(f, S.p[f.id]).name or lineName(f)
-    local after = ""
-    if win then
-        local np = S.p[f.id] + ((side == "I") and -1 or 1)
-        if np < 0 then after = sp(f, 0).name .. " falls" elseif np >= nsp(f) then after = sp(f, nsp(f) - 1).name .. " falls" else after = "line now at " .. sp(f, np).name end
-    end
-    say(who .. " attack at " .. target .. " (" .. f.short .. ", " .. (ra + a) .. " vs " .. (rd + d) .. "): " .. (win and ("won, " .. after) or "repulsed") .. ".")
-    if side == "I" then
-        if S.lfort[f.id] > 0 then S.lfort[f.id] = S.lfort[f.id] - 1 end
-        if win then
-            S.isrGained = true
-            moveLine(f, -1)
-        else
-            S.icas = S.icas + 1
-            if storm then add("imor", -1); say("The assault on Beirut costs Israel heavily (Israeli Morale -1).") end
-        end
-        if wasNearBeirut then add("us", storm and 2 or 1) end
-    else
-        if S.ifort[f.id] > 0 and win then S.ifort[f.id] = S.ifort[f.id] - 1 end
-        if win then S.icas = S.icas + 1; moveLine(f, 1) end
-    end
-    return win, ra + a, rd + d
-end
-
------------------------------------------------------------------ Lebanese actions
-function lebAP()
-    local ap = (S.diff == "easy") and 3 or 2
-    if S.fac.LAF >= 2 then ap = ap + 1 end
-    if S.stab >= 7 then ap = ap + 1 end
-    return ap
-end
-
+----------------------------------------------------------------- actions
 ACTIONS = {}
 function canDo(name, arg)
-    if S.stage ~= "leb" then return false, "It is not Lebanon's turn." end
+    if S.stage ~= "act" then return false, "Draw a card first." end
     local a = ACTIONS[name]
-    if a.ap > S.ap then return false, "No action points left." end
+    if a.ap > S.ap then return false, "No actions left on this card." end
     if (a.cost or 0) > S.fund then return false, "Not enough Funds." end
-    if a.once and S.used[name .. (arg or "")] then return false, "Already done this turn." end
+    if a.once and S.used[name] then return false, "Only once per card." end
     if a.check then return a.check(arg) end
     return true
 end
@@ -364,575 +310,404 @@ function doAction(name, arg)
     local a = ACTIONS[name]
     S.ap = S.ap - a.ap
     S.fund = S.fund - (a.cost or 0)
-    if a.once then S.used[name .. (arg or "")] = true end
-    local msg = a.run(arg)
-    checkInstant()
-    return true, msg
+    if a.once then S.used[name] = true end
+    local m = a.run(arg)
+    checkEnd()
+    return true, m
 end
 
-ACTIONS.attack = {ap = 1, check = function(id) return lebCanAttack(front(id)) end,
+ACTIONS.offensive = {ap = 1,
+    check = function(fid)
+        local f = front(fid)
+        if S.p[fid] >= #f.spaces then return false, "That city is already taken." end
+        if fid == "BEKAA" and S.freeze > 0 then return false, "The Bekaa ceasefire holds." end
+        if S.used["off" .. fid] then return false, "Only one offensive per road per card." end
+        if S.p[fid] == #f.spaces - 1 and S.resv > 2 then return false, "Israel's will is not broken: taking a city needs Israeli Resolve 2 or less." end
+        return true
+    end,
+    run = function(fid)
+        local f = front(fid)
+        local mods = lebMods(f)
+        local str = israeliStrength(f)
+        local r = d6()
+        local win = r > 1 and r + mods > str
+        S.used["off" .. fid] = true
+        log("Offensive on the " .. f.name .. ": rolled " .. r .. (mods >= 0 and "+" or "") .. mods .. " against " .. str .. ", " .. (win and "success." or "failed."))
+        if win then
+            pushBack(fid, 1)
+            S.succ = S.succ + 1
+            local per = 3
+            if S.succ >= per then S.succ = 0; add("resv", -1); log("Israeli casualties mount: Resolve -1.") end
+        elseif r == 1 then
+            add("lmor", -1); log("A costly failure: Morale -1.")
+        end
+        return win and "Success." or "Failed."
+    end}
+ACTIONS.brigade = {ap = 1,
+    check = function(fid)
+        if S.brig[fid] then return false, "A Syrian brigade is already on that road." end
+        if S.p[fid] >= #front(fid).spaces then return false, "No Israeli army left on that road." end
+        return true
+    end,
+    run = function(fid) S.brig[fid] = true; add("dep", 1); log("A Syrian brigade moves onto the " .. front(fid).name .. ". Syrian Dependency +1."); return "" end}
+ACTIONS.concede = {ap = 1, cost = 1,
+    check = function(id) if S.revolted[id] then return false, "That faction is in revolt." end if S.unrest[id] == 0 then return false, "Already at 0." end return true end,
     run = function(id)
-        local f = front(id)
-        local win = resolveAttack("L", f)
-        return win and ("Success: the " .. f.name .. " line is now at " .. lineName(f) .. ".") or "Your attack was repulsed." 
+        unrest(id, -1)
+        if id == "LF" then
+            if d6() <= 2 then local o = ({"PSP", "AMAL", "LNM"})[math.random(1, 3)]; log("The other communities resent it.", false); unrest(o, 1) end
+        elseif d6() == 1 then log("The Lebanese Forces resent it.", false); unrest("LF", 1) end
+        return ""
     end}
-ACTIONS.fortify = {ap = 1, cost = 1, check = function(id) if S.lfort[id] >= 2 then return false, "Already fully fortified (+2)." end return true end,
-    run = function(id) S.lfort[id] = S.lfort[id] + 1; local m = "Lebanon fortifies the " .. front(id).name .. " (+" .. S.lfort[id] .. ")."; log(m, false); return m end}
-ACTIONS.negotiate = {ap = 1, cost = 2, once = true, check = function(id) if S.fac[id] >= 3 then return false, "Already fully loyal." end return true end,
-    run = function(id) addFac(id, 1); local m = "Talks with " .. FACTION_INFO[id].name .. ": loyalty " .. S.fac[id] .. "."; log(m); return m end}
-ACTIONS.syria = {ap = 1, cost = 2, once = true, check = function() if S.syr >= 4 then return false, "Syria is fully committed." end return true end,
-    run = function()
-        add("syr", 1); add("us", -1)
-        if S.syr >= 3 then add("stab", -1) end
-        local m = "Damascus sends more troops: Syria " .. S.syr .. ", US Pressure -1" .. (S.syr >= 3 and ", Stability -1" or "") .. "."
-        log(m); return m
+ACTIONS.repress = {ap = 1,
+    check = function(id) if S.revolted[id] then return false, "That faction is in revolt." end if S.unrest[id] == 0 then return false, "Already at 0." end return true end,
+    run = function(id)
+        unrest(id, -2); add("lmor", -1); log("Repression of " .. FACTION_INFO[id].name .. ": Morale -1.")
+        if id ~= "LAF" then unrest("LAF", 1) end
+        return ""
     end}
-ACTIONS.sam = {ap = 1, cost = 2, once = true, check = function() if S.syr < 3 then return false, "Needs Syria at 3 or more." end if S.air <= 0 then return false, "Israeli air superiority is already 0." end return true end,
-    run = function() add("air", -1); local m = "Syrian air-defence batteries move into the Bekaa: Israeli Air -1."; log(m); return m end}
-ACTIONS.appeal = {ap = 1, cost = 1, once = true, check = function() if S.us >= 10 then return false, "US pressure is at its maximum." end return true end,
-    run = function() add("us", 1); local m = "Appeal to Washington: US Pressure +1."; log(m); return m end}
-ACTIONS.plo = {ap = 1, check = function()
-        if not S.habib then return false, "Needs Habib's mission (an event)." end
-        if S.plo <= 0 then return false, "The PLO has already left." end
-        if S.p.COAST > 1 then return false, "Only while Israeli forces are at the gates of Beirut." end
-        return true end,
-    run = function()
-        S.plo = 0; S.mnfT = 3; add("us", 2); add("imor", 1); add("stab", 1)
-        local m = "PLO evacuation agreed. A multinational force protects Beirut for 3 turns. US +2, Stability +1, Israeli Morale +1."
-        log(m); return m
-    end}
-ACTIONS.iran = {ap = 1, once = true, check = function()
-        if not S.iranOpen then return false, "Needs the Revolutionary Guards event." end
-        if S.irn >= 2 then return false, "Iranian support is at its maximum." end
-        return true end,
-    run = function() add("irn", 1); add("stab", -1); add("us", -1); local m = "Iranian support accepted: Iran " .. S.irn .. ", Stability -1, US Pressure -1."; log(m); return m end}
-ACTIONS.rally = {ap = 1, cost = 2, once = true, check = function() if S.lmor >= 10 then return false, "Morale is at its maximum." end return true end,
-    run = function() add("lmor", 1); local m = "Lebanon rallies: Morale +1."; log(m, false); return m end}
-ACTIONS.tax = {ap = 0, once = true, check = function() if S.stab <= 0 then return false, "Stability is already 0." end return true end,
-    run = function() add("fund", 3); add("stab", -1); local m = "Emergency taxes: Funds +3, Stability -1."; log(m, false); return m end}
-ACTIONS.raid = {ap = 1, check = function()
-        if S.phase ~= 2 or S.res < 1 then return false, "Needs the Resistance (from September 1982)." end
-        for _, f in ipairs(FRONTS) do if occupiedSoil(f) then return true end end
-        return false, "No Israeli troops on Lebanese soil."
+ACTIONS.appeal = {ap = 1, cost = 1, once = true, check = function() if S.us >= 6 then return false, "US Pressure is at its maximum." end return true end,
+    run = function() add("us", 1); log("Appeal to Washington: US Pressure +1."); return "" end}
+ACTIONS.loans = {ap = 1, once = true, check = function() if S.fund >= 8 then return false, "Funds are full." end return true end,
+    run = function() add("fund", 2); log("Gulf loans: Funds +2.", false); return "" end}
+ACTIONS.rally = {ap = 1, cost = 1, once = true, check = function() if S.lmor >= 10 then return false, "Morale is at its maximum." end return true end,
+    run = function() add("lmor", 1); log("Lebanon rallies: Morale +1.", false); return "" end}
+ACTIONS.evac = {ap = 1,
+    check = function()
+        if not S.plo then return false, "The PLO has already left." end
+        if not S.habib then return false, "Needs Philip Habib's mission (a card)." end
+        if S.p.COAST > 2 then return false, "Only while the Coastal army is at Damour or Khalde." end
+        return true
     end,
     run = function()
-        local r = d6() + S.res + (S.fac.AMAL >= 2 and 1 or 0) + S.irn - S.raidMalus
-        local hits = (r >= 10 and 2) or (r >= 7 and 1) or 0
-        S.icas = S.icas + hits
-        local m = "Resistance raid (" .. r .. "): " .. (hits > 0 and ("Israeli casualties +" .. hits) or "no effect") .. "."
-        log(m, hits > 0); return m
+        S.plo = false; S.mnfT = 4; add("us", 2); unrest("LNM", 1)
+        log("The PLO agrees to leave Beirut. Peacekeepers protect the city for 4 cards. US Pressure +2. The PLO bonus is lost.")
+        return ""
     end}
 
------------------------------------------------------------------ Israeli AI
-function isrAP()
-    local ap = (S.phase == 1) and 4 or 3
-    ap = ap + S.isrBonusAP
-    if S.us >= 5 then ap = ap - 1 end
-    if S.us >= 8 then ap = ap - 1 end
-    if S.imor <= 3 then ap = ap - 1 end
+function cardAP(c)
+    if c.ap == 0 then return 0 end
+    local ap = c.ap
+    if calm("LAF") and S.unrest.LAF <= 1 then ap = ap + 1 end
+    if S.revolted.LAF then ap = ap - 1 end
     return math.max(1, ap)
 end
 
-function rep(m) table.insert(S.report, m); log(m) end
+----------------------------------------------------------------- cards
+CARDS, ORDER = {}, {}
+function card(t) CARDS[t.id] = t; table.insert(ORDER, t.id) end
 
-function isrMode()
-    if S.withdraw or (S.phase == 2 and S.imor <= 2) then return "withdraw" end
-    if S.phase == 1 and S.imor >= 4 then return "offensive" end
-    if S.phase == 2 and S.imor >= 6 and S.us < 6 then return "pressure" end
-    return "hold"
-end
+-- ERA I: Invasion
+card{id = "pfg", era = 1, fixed = 1, ap = 2, title = "Operation Peace for Galilee", date = "6 June 1982",
+     text = "Three days after the attempted assassination of Israel's ambassador in London, the IDF crosses into Lebanon along three axes. UNIFIL posts are bypassed within hours.",
+     fx = "Every Israeli army advances 1. Morale -1.",
+     run = function() advance("COAST", 1); advance("MOUNT", 1); advance("BEKAA", 1); add("lmor", -1) end}
+card{id = "mole", era = 1, fixed = 2, ap = 1, title = "Operation Mole Cricket 19", date = "9-10 June 1982",
+     text = "Israeli aircraft destroy most of Syria's missile batteries in the Bekaa and shoot down dozens of Syrian jets without losing one in air combat.",
+     fx = "The Bekaa army is +1 strength for the rest of Era I. It advances 1.",
+     run = function() S.flags.air = true; advance("BEKAA", 1) end}
+card{id = "syrcf", era = 1, ap = 2, title = "Ceasefire with Syria", date = "11 June 1982",
+     text = "Damascus and Jerusalem agree a ceasefire in the Bekaa. Lebanon can urge Syria to accept it, or to keep fighting.",
+     opts = {
+        {label = "Urge Damascus to accept", fx = "No advances or offensives on the Bekaa Road for the next 5 cards. Syrian Dependency -1.", ai = 2,
+         run = function() S.freeze = 5; add("dep", -1) end},
+        {label = "Urge Damascus to fight on", fx = "Bekaa offensives +1 for the rest of the game. Syrian Dependency +1.", ai = 1,
+         run = function() S.flags.fightOn = true; add("dep", 1) end}}}
+card{id = "yacoub", era = 1, ap = 2, title = "Battle of Sultan Yacoub", date = "10-11 June 1982",
+     text = "Syrian armour ambushes an Israeli column in the western Bekaa.",
+     fx = "Roll a die. 3 or more: the Bekaa army falls back 1. Otherwise it advances 1.",
+     run = function() if d6() >= 3 then pushBack("BEKAA", 1, "ambushed at Sultan Yacoub") else advance("BEKAA", 1) end end}
+card{id = "beaufort", era = 1, ap = 2, title = "The fall of Beaufort", date = "6-7 June 1982",
+     text = "Israeli commandos storm the Crusader castle the PLO had held for a decade.",
+     fx = "The Mountain army advances 1. Morale -1.",
+     run = function() advance("MOUNT", 1); add("lmor", -1) end}
+card{id = "baabda", era = 1, ap = 1, title = "The road to Baabda", date = "13 June 1982",
+     text = "Israeli columns reach the presidential palace district, where Lebanese Forces militiamen greet them.",
+     fx = "The Coastal army advances 1. Lebanese Forces unrest +1.",
+     run = function() advance("COAST", 1); unrest("LF", 1) end}
+card{id = "siege", era = 1, ap = 2, title = "Beirut encircled", date = "Late June 1982",
+     text = "The IDF closes the ring around West Beirut, where the PLO leadership and half a million civilians are trapped.",
+     fx = "The Coastal army advances 1. US Pressure +1.",
+     run = function() advance("COAST", 1); add("us", 1) end}
+card{id = "habib", era = 1, ap = 2, title = "Philip Habib's mission", date = "June-August 1982",
+     text = "The US envoy shuttles between Beirut, Jerusalem and Arab capitals looking for a way out of the siege.",
+     fx = "US Pressure +1. The PLO evacuation deal is now possible.",
+     run = function() add("us", 1); S.habib = true end}
+card{id = "bomb", era = 1, ap = 1, title = "Bombardment of West Beirut", date = "July-August 1982",
+     text = "Israeli artillery, ships and aircraft pound West Beirut, and foreign television shows the damage worldwide.",
+     fx = "If the Coastal army is at Damour or closer: Morale -1, US Pressure +2. Otherwise it advances 1.",
+     run = function() if S.p.COAST <= 2 then add("lmor", -1); add("us", 2) else advance("COAST", 1) end end}
+card{id = "reagan", era = 1, ap = 3, title = "Reagan calls Begin", date = "12 August 1982",
+     text = "After the heaviest day of bombing of the siege, President Reagan telephones Prime Minister Begin and demands that it stop.",
+     fx = "US Pressure +2.", run = function() add("us", 2) end}
+card{id = "water", era = 1, ap = 1, title = "Water and power cut", date = "July 1982",
+     text = "Water, electricity and fuel to West Beirut are cut off.",
+     fx = "Funds -1. If the Coastal army is at Damour or closer: Morale -1 and US Pressure +1.",
+     run = function() add("fund", -1); if S.p.COAST <= 2 then add("lmor", -1); add("us", 1) end end}
+card{id = "courts", era = 1, ap = 2, title = "Bashir Gemayel courts Israel", date = "Summer 1982",
+     text = "The Lebanese Forces commander meets Israeli leaders while his rivals accuse him of collaboration.",
+     opts = {
+        {label = "Confront him", fx = "Lebanese Forces unrest +1, Murabitun/LNM unrest -1.", ai = 1,
+         run = function() unrest("LF", 1); unrest("LNM", -1) end},
+        {label = "Bring him into the government", fx = "Lebanese Forces unrest -1. Druze PSP and Murabitun/LNM unrest +1.", ai = 2,
+         run = function() unrest("LF", -1); unrest("PSP", 1); unrest("LNM", 1) end}}}
+card{id = "bashir", era = 1, ap = 2, title = "Bashir Gemayel elected President", date = "23 August 1982",
+     text = "Parliament elects the Lebanese Forces commander, with many Muslim deputies staying away.",
+     fx = "Lebanese Forces unrest -1. Amal and Murabitun/LNM unrest +1.",
+     run = function() S.flags.bashir = true; unrest("LF", -1); unrest("AMAL", 1); unrest("LNM", 1) end}
+card{id = "bashird", era = 1, ap = 1, title = "Bashir Gemayel assassinated", date = "14 September 1982",
+     text = "A bomb destroys the Phalange headquarters in Achrafieh, killing the president-elect nine days before he was due to take office. Israeli troops move into West Beirut.",
+     fx = "Lebanese Forces unrest +2 (+1 if he was never elected). Morale -1. The Coastal army advances 1, but cannot enter Beirut on this card.",
+     run = function()
+        unrest("LF", S.flags.bashir and 2 or 1); add("lmor", -1)
+        if S.p.COAST > 1 then advance("COAST", 1) else log("Israeli troops push into West Beirut's outskirts but the city holds.") end
+     end}
+card{id = "irgc", era = 1, ap = 2, title = "Revolutionary Guards in Baalbek", date = "July 1982",
+     text = "Iranian Revolutionary Guards arrive in the Bekaa through Syria and begin training Lebanese Shia volunteers.",
+     fx = "Lebanese Forces unrest +1. A later card about the Islamic Resistance becomes stronger.",
+     run = function() S.flags.iran = true; unrest("LF", 1) end}
 
-function isrValue(f)
-    local p = S.p[f.id]
-    local v = f.value
-    if f.id == "COAST" and p == 0 then v = 4
-    elseif p == 0 then v = v * 0.5 end
-    if f.id == "BEKAA" and S.syr >= 3 then v = v + 1 end
-    if S.phase == 2 and p < f.sz then v = v * 0.6 end
-    return v
-end
+-- ERA II: Occupation
+card{id = "amin", era = 2, fixed = 1, ap = 3, title = "Amin Gemayel elected President", date = "21 September 1982",
+     text = "Bashir's elder brother is elected with far wider support, promising to rebuild the state and its army.",
+     fx = "Lebanese Army unrest -1. Morale +1.", run = function() unrest("LAF", -1); add("lmor", 1) end}
+card{id = "mnf", era = 2, fixed = 2, ap = 2, title = "The Multinational Force returns", date = "29 September 1982",
+     text = "American, French and Italian troops return to Beirut, later joined by a British contingent.",
+     fx = "Beirut is protected until the force leaves (Era III). US Pressure +1.", run = function() S.mnf = true; add("us", 1) end}
+card{id = "lnrf", era = 2, ap = 2, title = "The National Resistance Front", date = "16 September 1982",
+     text = "Leftist and nationalist parties call for armed resistance against the occupation of Lebanese territory.",
+     fx = "Resistance +1: offensives against armies at the gold ring or deeper get +1.", run = function() add("res", 1) end}
+card{id = "protest", era = 2, ap = 2, title = "Mass protest in Tel Aviv", date = "25 September 1982",
+     text = "Hundreds of thousands of Israelis rally in Tel Aviv demanding an inquiry into the war.",
+     fx = "Israeli Resolve -1.", run = function() add("resv", -1) end}
+card{id = "kahan", era = 2, ap = 2, title = "The Kahan Commission reports", date = "February 1983",
+     text = "Israel's inquiry into the Sabra and Shatila massacre finds Defence Minister Ariel Sharon personally responsible for failing to prevent it. He leaves the defence ministry.",
+     fx = "Israeli Resolve -1. US Pressure +1.", run = function() add("resv", -1); add("us", 1) end}
+card{id = "may17", era = 2, ap = 2, title = "The 17 May Agreement", date = "17 May 1983",
+     text = "US-brokered talks produce an agreement ending the state of war, with security arrangements in the south. Israel's withdrawal is tied to Syria's.",
+     opts = {
+        {label = "Sign it", fx = "US Pressure +2, Syrian Dependency -1. Druze PSP, Amal and Murabitun/LNM unrest +1.", ai = 1,
+         run = function() S.flags.may17 = true; add("us", 2); add("dep", -1); unrest("PSP", 1); unrest("AMAL", 1); unrest("LNM", 1) end},
+        {label = "Refuse to sign", fx = "Syrian Dependency +1, US Pressure -1, Lebanese Forces unrest +1.", ai = 2,
+         run = function() add("dep", 1); add("us", -1); unrest("LF", 1) end}}}
+card{id = "nsf", era = 2, ap = 1, title = "The National Salvation Front", date = "July 1983",
+     text = "Walid Jumblatt, Rashid Karami and Suleiman Frangieh form an opposition front backed by Damascus.",
+     fx = "Syrian Dependency +1. Druze PSP unrest +1.", run = function() add("dep", 1); unrest("PSP", 1) end}
+card{id = "mountain", era = 2, ap = 2, title = "The Mountain War", date = "September 1983",
+     text = "The IDF pulls out of the Chouf, and the Druze PSP and the Lebanese Forces fight for the mountains it leaves.",
+     fx = "If the Mountain army is at Jezzine or closer to Beirut, it falls back to Nabatieh. Druze PSP and Lebanese Forces unrest +1. Morale -1.",
+     run = function() while S.p.MOUNT < 4 do pushBack("MOUNT", 1, "withdrawal from the Chouf") end; unrest("PSP", 1); unrest("LF", 1); add("lmor", -1) end}
+card{id = "awali", era = 2, ap = 2, title = "Back to the Awali", date = "September 1983",
+     text = "Israel shortens its lines to the Awali river north of Sidon.",
+     fx = "If the Coastal army is at Damour or closer to Beirut, it falls back to Sidon. Israeli Resolve +1.",
+     run = function() while S.p.COAST < 3 do pushBack("COAST", 1, "pull-back to the Awali") end; add("resv", 1) end}
+card{id = "soviet", era = 2, ap = 2, title = "Soviet resupply of Syria", date = "Late 1982",
+     text = "Moscow replaces Syria's losses and sends modern air-defence systems with Soviet crews.",
+     fx = "Bekaa offensives +1 for the rest of the game. Syrian Dependency +1.", run = function() S.flags.soviet = true; add("dep", 1) end}
+card{id = "reserv", era = 2, ap = 2, title = "Reservists protest", date = "1983",
+     text = "Israeli reservists back from Lebanon campaign against the war, and some refuse to serve there again.",
+     fx = "Israeli Resolve -1.", run = function() add("resv", -1) end}
+card{id = "infl", era = 2, ap = 2, title = "Israel's economic crisis", date = "October 1983",
+     text = "Inflation heads towards several hundred percent a year, and the bank shares crash shakes confidence in the government.",
+     fx = "Israeli Resolve -1.", run = function() add("resv", -1) end}
+card{id = "chouf", era = 2, ap = 1, title = "Clashes in the Chouf", date = "1983",
+     text = "Druze and Lebanese Forces militias fight for the mountain villages.",
+     fx = "Druze PSP and Lebanese Forces unrest +1.", run = function() unrest("PSP", 1); unrest("LF", 1) end}
+card{id = "gulf", era = 2, ap = 3, title = "Gulf aid", date = "1982-1983",
+     text = "Saudi Arabia and the Gulf states pledge money for relief and reconstruction.",
+     fx = "Funds +3.", run = function() add("fund", 3) end}
+card{id = "sweeps", era = 2, ap = 1, title = "IDF sweeps in the south", date = "1983",
+     text = "Israeli units search villages and detain suspected fighters.",
+     fx = "The deepest Israeli army (not one next to Beirut) advances 1. Morale -1.",
+     run = function()
+        local best, bp = nil, 99
+        for _, f in ipairs(FRONTS) do if S.p[f.id] < bp and S.p[f.id] > 1 then best, bp = f.id, S.p[f.id] end end
+        if best then advance(best, 1) end
+        add("lmor", -1)
+     end}
 
-function isrBestAttack(minP)
-    local best, bs, bp = nil, 0, 0
-    for _, f in ipairs(FRONTS) do
-        if isrCanAttack(f) then
-            local p = chance(isrAtk(f), lebDef(f))
-            local sc = p * isrValue(f)
-            local need = minP
-            if f.id == "COAST" and S.p.COAST == 0 then need = (S.siege >= 5) and math.max(minP, 0.4) or math.max(minP, 0.5) end
-            if p >= need and sc > bs then best, bs, bp = f, sc, p end
+-- ERA III: Withdrawal
+card{id = "feb6", era = 3, fixed = 1, ap = 2, title = "Uprising in West Beirut", date = "6 February 1984",
+     text = "Amal and PSP fighters take West Beirut. Muslim army units refuse to fight them, and the Multinational Force prepares to leave.",
+     fx = "Lebanese Army unrest +2. Amal and Druze PSP unrest -1. The Multinational Force leaves.",
+     run = function() unrest("LAF", 2); unrest("AMAL", -1); unrest("PSP", -1); S.mnf = false end}
+card{id = "abrog", era = 3, ap = 2, title = "The 17 May Agreement is cancelled", date = "5 March 1984",
+     text = "Under Syrian pressure the government cancels the agreement.",
+     fx = "If it was signed: Syrian Dependency +1, Amal and Druze PSP unrest -1. Otherwise Murabitun/LNM unrest -1.",
+     run = function() if S.flags.may17 then add("dep", 1); unrest("AMAL", -1); unrest("PSP", -1) else unrest("LNM", -1) end end}
+card{id = "lausanne", era = 3, ap = 2, title = "The Lausanne conference", date = "March 1984",
+     text = "The leaders of the factions meet in Switzerland for national reconciliation talks.",
+     fx = "The two most restless factions each lose 1 unrest.",
+     run = function()
+        local done = {}
+        for _ = 1, 2 do
+            local best, bv = nil, -1
+            for _, id in ipairs(FACTION_ORDER) do if not S.revolted[id] and not done[id] and S.unrest[id] > bv then best, bv = id, S.unrest[id] end end
+            if best then done[best] = true; unrest(best, -1) end
         end
-    end
-    return best, bp
-end
+     end}
+card{id = "amalt", era = 3, ap = 2, title = "Amal turns against the occupation", date = "1984",
+     text = "Shia villagers who first welcomed the end of PLO rule in the south turn against the Israeli presence.",
+     fx = "Amal unrest -1. Resistance +1.", run = function() unrest("AMAL", -1); add("res", 1) end}
+card{id = "islres", era = 3, ap = 2, title = "The Islamic Resistance", date = "1984-1985",
+     text = "New Iranian-backed Shia groups attack Israeli forces in the south.",
+     fx = "Israeli Resolve -1. If the Revolutionary Guards came in 1982: Resolve -1 more and Lebanese Forces unrest +1.",
+     run = function() add("resv", -1); if S.flags.iran then add("resv", -1); unrest("LF", 1) end end}
+card{id = "unity", era = 3, ap = 2, title = "A national unity government", date = "September 1984",
+     text = "After a deadlocked election, Shimon Peres forms a unity government with Likud, committed to leaving Lebanon.",
+     fx = "Israeli Resolve -1.", run = function() add("resv", -1) end}
+card{id = "lira", era = 3, ap = 1, title = "The lira slides", date = "1984",
+     text = "The Lebanese pound begins to lose value as the state's revenues collapse.",
+     fx = "Funds -2.", run = function() add("fund", -2) end}
+card{id = "naqoura", era = 3, ap = 2, title = "Talks at Naqoura", date = "November 1984",
+     text = "Lebanese and Israeli officers meet under UN auspices to discuss security arrangements for a withdrawal.",
+     fx = "US Pressure +1. Israeli Resolve -1.", run = function() add("us", 1); add("resv", -1) end}
+card{id = "cabinet", era = 3, ap = 3, title = "Israel's cabinet votes to withdraw", date = "14 January 1985",
+     text = "The unity government approves a phased withdrawal to a security zone along the border.",
+     fx = "If Israeli Resolve is 3 or less: every army falls back 2, but no further than its gold ring, and Israel stops attacking for the rest of the game. Otherwise Resolve -1.",
+     run = function()
+        if S.resv <= 3 then
+            for _, f in ipairs(FRONTS) do local n = 0 while S.p[f.id] < f.gold and n < 2 do pushBack(f.id, 1, "phased withdrawal"); n = n + 1 end end
+            S.withdrawn = true
+        else add("resv", -1) end
+     end}
+card{id = "ironfist", era = 3, ap = 1, title = "The Iron Fist", date = "February 1985",
+     text = "As it withdraws, the IDF launches sweeping raids on southern villages suspected of supporting the resistance.",
+     fx = "Morale -1. Resistance bonus -1 for the rest of the game. US Pressure +1.",
+     run = function() add("lmor", -1); S.flags.ironfist = true; add("us", 1) end}
+card{id = "saudi", era = 3, ap = 2, title = "Saudi mediation", date = "1984",
+     text = "Saudi envoys broker local truces between the factions.",
+     fx = "The most restless faction loses 1 unrest. Funds +1.",
+     run = function()
+        local best, bv = nil, -1
+        for _, id in ipairs(FACTION_ORDER) do if not S.revolted[id] and S.unrest[id] > bv then best, bv = id, S.unrest[id] end end
+        if best then unrest(best, -1) end
+        add("fund", 1)
+     end}
+card{id = "szone", era = 3, final = true, ap = 0, title = "The security zone", date = "June 1985",
+     text = "The last Israeli units pull back to a strip of southern Lebanon held with the South Lebanon Army. The war of 1982 is over.",
+     fx = "The game ends. Minor victory if every Israeli army is at its gold ring or further back; otherwise defeat.",
+     run = function() end}
 
-function isrThreat()
-    local best, bp = nil, -1
-    for _, f in ipairs(FRONTS) do
-        if S.p[f.id] < nsp(f) and S.ifort[f.id] < 2 then
-            local p = chance(lebAtk(f), isrDef(f))
-            if f.id == "BEKAA" and S.freeze > 0 then p = 0 end
-            if p > bp then best, bp = f, p end
-        end
-    end
-    return best, bp
-end
-
-function isrWithdrawOne(target)
-    local best, bd = nil, 0
-    for _, f in ipairs(FRONTS) do
-        local lim = target == "border" and f.border or f.sz
-        local d = lim - S.p[f.id]
-        if d > bd then best, bd = f, d end
-    end
-    if not best then return false end
-    moveLine(best, 1)
-    rep("The IDF pulls back on the " .. best.name .. " to " .. lineName(best) .. ".")
-    return true
-end
-
-function israelTurn()
-    S.report = {}
-    S.isrGained = false
-    S.pulled = false
-    local ap = isrAP()
-    S.isrBonusAP = 0
-    local mode = isrMode()
-    local airDone = false
-    rep("Israeli turn (" .. ap .. " actions, " .. mode .. ").")
-    local guard = 0
-    while ap > 0 and guard < 20 and not S.result do
-        guard = guard + 1
-        if mode == "withdraw" then
-            local target = (S.imor <= 1) and "border" or "sz"
-            if not isrWithdrawOne(target) then
-                local t, tp = isrThreat()
-                if t and tp > 0.3 then S.ifort[t.id] = S.ifort[t.id] + 1; rep("Israel fortifies the " .. t.name .. ".") end
+function buildDeck()
+    local deck = {}
+    for era = 1, 3 do
+        local fixed, rest, final = {}, {}, nil
+        for _, id in ipairs(ORDER) do
+            local c = CARDS[id]
+            if c.era == era then
+                if c.final then final = id elseif c.fixed then fixed[c.fixed] = id else table.insert(rest, id) end
             end
-        elseif mode == "offensive" then
-            local minP = (S.imor <= 5) and 0.5 or 0.3
-            local f, p = isrBestAttack(minP)
-            if (not f or p < 0.45) and not airDone and S.air < 6 then
-                airDone = true; add("air", 1); rep("Israeli air strikes: Air Superiority " .. S.air .. ".")
-            elseif f then
-                resolveAttack("I", f, 0, rep)
-            else
-                local t, tp = isrThreat()
-                if t and tp > 0.2 then S.ifort[t.id] = S.ifort[t.id] + 1; rep("Israel fortifies the " .. t.name .. ".")
-                else rep("Israel consolidates.") end
-            end
-        else
-            -- pressure / hold
-            local f, p = isrBestAttack(0.6)
-            local t, tp = isrThreat()
-            if S.phase == 2 and S.imor <= 5 and deep() >= 8 then
-                isrWithdrawOne("sz")
-            elseif mode == "pressure" and f and (not t or p > tp) then
-                resolveAttack("I", f, 0, rep)
-            elseif t and tp > 0.25 then
-                S.ifort[t.id] = S.ifort[t.id] + 1; rep("Israel fortifies the " .. t.name .. ".")
-            elseif S.imor <= 3 and deep() >= 5 and not S.pulled then
-                S.pulled = true
-                isrWithdrawOne("sz")
-            elseif not airDone and S.air < 6 then
-                airDone = true; add("air", 1); rep("Israeli air strikes: Air Superiority " .. S.air .. ".")
-            else
-                rep("Israel holds its lines.")
-            end
         end
-        ap = ap - 1
-        checkInstant()
+        for i = #rest, 2, -1 do local j = math.random(1, i); rest[i], rest[j] = rest[j], rest[i] end
+        for _, id in ipairs(fixed) do table.insert(deck, id) end
+        for _, id in ipairs(rest) do table.insert(deck, id) end
+        if final then table.insert(deck, final) end
     end
-end
-
------------------------------------------------------------------ Lebanese AI (used for testing and the optional Advisor)
-function lebDanger(f)
-    if S.p[f.id] < 0 or not isrCanAttack(f) then return 0 end
-    local p = chance(isrAtk(f), lebDef(f))
-    local w = 1
-    local pos = S.p[f.id]
-    if pos <= 1 then w = 3 elseif pos <= 2 then w = 2 end
-    if f.id == "COAST" then w = w + 0.5 end
-    return p * w
-end
-
-function lebAIChoose()
-    if S.lmor <= 5 and canDo("rally") then return "rally" end
-    if S.fund < 2 and S.stab >= 5 and canDo("tax") then return "tax" end
-    if canDo("plo") and besieged() and (S.siege >= 4 or S.lmor <= 3) then return "plo" end
-    if S.fac.LF <= 1 and canDo("negotiate", "LF") and S.fund >= 3 then return "negotiate", "LF" end
-    local bestF, bd = nil, 0
-    for _, f in ipairs(FRONTS) do
-        local d = lebDanger(f)
-        if d > bd and S.lfort[f.id] < 2 then bestF, bd = f, d end
-    end
-    if bestF and bd >= 0.9 and canDo("fortify", bestF.id) then return "fortify", bestF.id end
-    local atk, ap = nil, 0
-    for _, f in ipairs(FRONTS) do
-        if canDo("attack", f.id) then
-            local p = chance(lebAtk(f), isrDef(f))
-            if occupiedSoil(f) then p = p + 0.1 end
-            if p > ap then atk, ap = f, p end
-        end
-    end
-    if atk and ap >= 0.5 then return "attack", atk.id end
-    if S.phase == 2 and canDo("raid") then return "raid" end
-    if S.us < 7 and canDo("appeal") then return "appeal" end
-    for _, id in ipairs({"PSP", "AMAL", "LNM", "LAF"}) do
-        if S.fac[id] <= 1 and canDo("negotiate", id) then return "negotiate", id end
-    end
-    if S.syr < 3 and S.fund >= 4 and canDo("syria") then return "syria" end
-    if S.air >= 4 and canDo("sam") then return "sam" end
-    if bestF and bd >= 0.4 and canDo("fortify", bestF.id) then return "fortify", bestF.id end
-    if S.iranOpen and S.irn < 1 and S.phase == 2 and canDo("iran") then return "iran" end
-    if atk and ap >= 0.3 then return "attack", atk.id end
-    return nil
-end
-
-function lebAITurn()
-    local guard = 0
-    while S.stage == "leb" and guard < 15 and not S.result do
-        guard = guard + 1
-        local a, arg = lebAIChoose()
-        if not a then break end
-        local ok = doAction(a, arg)
-        if not ok then break end
-    end
-end
-
------------------------------------------------------------------ events
-function ev(t) table.insert(EVENTS, t) end
-EVENTS = {}
-
-ev{id = "pfg", turn = 1, title = "Operation Peace for Galilee", date = "6 June 1982",
-   text = "Three days after the attempted assassination of Israel's ambassador in London, Israel invades Lebanon along three axes. UNIFIL positions in the south are bypassed within hours.",
-   fx = "Israel gets +1 action this turn. Lebanese Morale -1.",
-   run = function() S.isrBonusAP = 1; add("lmor", -1) end}
-ev{id = "mole", turn = 1, title = "Operation Mole Cricket 19", date = "9-10 June 1982",
-   text = "Israeli aircraft destroy most of Syria's surface-to-air missile batteries in the Bekaa and shoot down dozens of Syrian jets without losing a plane in air combat.",
-   fx = "Israeli Air Superiority +2. Syria -1.",
-   run = function() add("air", 2); add("syr", -1) end}
-ev{id = "syrcf", turn = 2, title = "Ceasefire with Syria", date = "11 June 1982",
-   text = "Damascus and Jerusalem agree a ceasefire in the Bekaa. Lebanon can press Syria to accept it, or to keep fighting.",
-   opts = {
-       {label = "Urge Damascus to accept", fx = "The Bekaa front is frozen for 8 turns. Stability +1.", ai = 2,
-        run = function() S.freeze = 8; add("stab", 1) end},
-       {label = "Urge Damascus to fight on", fx = "Syria +1. US Pressure -1.", ai = 1,
-        run = function() add("syr", 1); add("us", -1) end},
-   }}
-ev{id = "baabda", turn = 2, title = "The road to Baabda", date = "13 June 1982",
-   text = "Israeli columns drive north towards the presidential palace at Baabda, where Lebanese Forces militiamen are waiting to meet them.",
-   fx = "If the Coastal line is at Damour or closer to Beirut: Lebanese Forces -1, Lebanese Morale -1. Otherwise the advance stalls: Israeli Morale -1.",
-   run = function()
-       if S.p.COAST <= 2 then addFac("LF", -1); add("lmor", -1) else add("imor", -1) end
-   end}
-ev{id = "habib", turn = 3, title = "Philip Habib's mission", date = "June-August 1982",
-   text = "US envoy Philip Habib shuttles between Beirut, Jerusalem and Arab capitals looking for a way to end the siege.",
-   fx = "US Pressure +1. The PLO evacuation deal becomes available while Israel is at the gates of Beirut.",
-   run = function() add("us", 1); S.habib = true end}
-ev{id = "reagan", turn = 11, cond = function() return besieged() end, title = "Reagan calls Begin", date = "12 August 1982",
-   text = "After a day of heavy bombardment of West Beirut, President Reagan telephones Prime Minister Begin and demands that it stop.",
-   fx = "US Pressure +2. Israel cannot attack Beirut this turn.",
-   run = function() add("us", 2); S.reagan = true end}
-ev{id = "bashir", turn = 12, title = "Bashir Gemayel elected President", date = "23 August 1982",
-   text = "Parliament elects the Lebanese Forces commander Bashir Gemayel as President, with many Muslim deputies staying away.",
-   fx = "Stability +1. If the Lebanese Forces are loyal (2+): Lebanese Forces +1. Otherwise Israel sees an ally in Baabda: Israeli Morale +1.",
-   run = function() S.bashir = true; add("stab", 1); if S.fac.LF >= 2 then addFac("LF", 1) else add("imor", 1) end end}
-ev{id = "bashird", turn = 14, cond = function() return S.bashir end, title = "Bashir Gemayel assassinated", date = "14 September 1982",
-   text = "A bomb destroys the Phalange headquarters in Achrafieh, killing the president-elect nine days before he was due to take office. Israeli forces move into West Beirut.",
-   fx = "Stability -2, Lebanese Forces -1. If Israel is at the gates of Beirut and no peacekeepers protect it, Israel makes a free attack on Beirut at +1.",
-   run = function()
-       add("stab", -2); addFac("LF", -1)
-       if S.p.COAST <= 1 and S.p.COAST >= 0 and S.mnfT == 0 and not S.mnf then
-           resolveAttack("I", front("COAST"), 1)
-       end
-   end}
-ev{id = "lnrf", turn = 14, title = "The Lebanese National Resistance Front", date = "16 September 1982",
-   text = "Leftist and nationalist parties call for armed resistance against the occupation of Lebanese territory.",
-   fx = "Resistance +1 (unlocks raids from the next phase).",
-   run = function() add("res", 1) end}
-ev{id = "amin", turn = 15, title = "Amin Gemayel elected President", date = "21 September 1982",
-   text = "Bashir's elder brother Amin is elected with much wider support, promising to rebuild the state and its army.",
-   fx = "Stability +1. Lebanese Army +1.",
-   run = function() add("stab", 1); addFac("LAF", 1) end}
-ev{id = "protest", turn = 16, title = "Mass protest in Tel Aviv", date = "25 September 1982",
-   text = "Hundreds of thousands of Israelis rally in Tel Aviv demanding an inquiry into the war and its conduct.",
-   fx = "Israeli Morale -1.",
-   run = function() add("imor", -1) end}
-ev{id = "mnf", turn = 17, title = "The Multinational Force returns", date = "29 September 1982",
-   text = "American, French and Italian troops return to Beirut, later joined by a British contingent.",
-   fx = "Beirut is protected from Israeli attack until the force leaves. US Pressure +1.",
-   run = function() S.mnf = true; add("us", 1) end}
-ev{id = "kahan", turn = 19, title = "The Kahan Commission reports", date = "February 1983",
-   text = "Israel's commission of inquiry into the Sabra and Shatila massacre finds Defence Minister Ariel Sharon personally responsible for failing to prevent it. He leaves the defence ministry.",
-   fx = "Israeli Morale -1. US Pressure +1.",
-   run = function() add("imor", -1); add("us", 1) end}
-ev{id = "may17", turn = 21, title = "The 17 May Agreement", date = "17 May 1983",
-   text = "US-brokered talks produce an agreement ending the state of war and setting security arrangements in the south. Israel's withdrawal is tied to Syria's.",
-   opts = {
-       {label = "Sign it", fx = "US Pressure +2, Israeli Morale +1, Stability -2, Syria -1.", ai = 1,
-        run = function() S.may17 = true; add("us", 2); add("imor", 1); add("stab", -2); add("syr", -1) end},
-       {label = "Refuse to sign", fx = "Syria +1, Stability +1, US Pressure -1, Lebanese Forces -1.", ai = 2,
-        run = function() add("syr", 1); add("stab", 1); add("us", -1); addFac("LF", -1) end},
-   }}
-ev{id = "nsf", turn = 22, title = "The National Salvation Front", date = "July 1983",
-   text = "Walid Jumblatt, Rashid Karami and Suleiman Frangieh form an opposition front backed by Damascus.",
-   fx = "Druze PSP +1, Amal +1, Syria +1, Lebanese Forces -1, Stability -1.",
-   run = function() addFac("PSP", 1); addFac("AMAL", 1); add("syr", 1); addFac("LF", -1); add("stab", -1) end}
-ev{id = "mountain", turn = 23, title = "The Mountain War", date = "September 1983",
-   text = "The IDF pulls back from the Chouf to the Awali river, and the Druze PSP and the Lebanese Forces fight for the mountains it leaves.",
-   fx = "If Israeli Morale is 7 or less, Israel withdraws to the Awali (Coast and Mountain lines move to space 3 if deeper). Druze PSP +1, Lebanese Forces -1, Stability -1.",
-   run = function()
-       if S.imor <= 7 then
-           for _, id in ipairs({"COAST", "MOUNT"}) do
-               while S.p[id] < 3 do moveLine(front(id), 1) end
-           end
-       end
-       addFac("PSP", 1); addFac("LF", -1); add("stab", -1)
-   end}
-ev{id = "feb6", turn = 25, title = "Uprising in West Beirut", date = "6 February 1984",
-   text = "Amal and PSP fighters take control of West Beirut. Muslim units of the army refuse to fight them, and the Multinational Force prepares to leave.",
-   fx = "Lebanese Army -1, Amal +1, Druze PSP +1. The Multinational Force leaves. US Pressure -2.",
-   run = function() addFac("LAF", -1); addFac("AMAL", 1); addFac("PSP", 1); S.mnf = false; add("us", -2) end}
-ev{id = "abrog", turn = 26, title = "Lausanne and the end of the 17 May Agreement", date = "March 1984",
-   text = "Under Syrian pressure the government cancels the 17 May Agreement, and the factions meet for reconciliation talks in Switzerland.",
-   fx = "If the agreement was signed: Syria +1, Stability +1, US Pressure -1. Otherwise: Stability +1.",
-   run = function() add("stab", 1); if S.may17 then add("syr", 1); add("us", -1) end end}
-ev{id = "cabinet", turn = 31, title = "Israel's cabinet votes on withdrawal", date = "14 January 1985",
-   text = "The new national unity government debates a phased withdrawal to a security zone along the border.",
-   fx = "If Israeli Morale is 5 or less, Israel withdraws to the security zone (the gold rings) and gains 1 Morale. Otherwise the occupation continues and Israeli Morale -1.",
-   run = function() if S.imor <= 5 then S.withdraw = true; add("imor", 1) else add("imor", -1) end end}
-ev{id = "ironfist", turn = 32, cond = function() return deep() > 0 or occupiedSoil(front("COAST")) end, title = "The Iron Fist", date = "February-March 1985",
-   text = "As it withdraws, the IDF launches sweeping raids on southern villages suspected of supporting the resistance.",
-   fx = "Lebanese Morale -1. Raids are -1 for the rest of the game. US Pressure +1.",
-   run = function() add("lmor", -1); S.raidMalus = 1; add("us", 1) end}
-
--- random pool (each at most once, drawn when no dated event is due)
-ev{id = "bashirc", from = 3, to = 11, title = "Bashir Gemayel courts Israel", date = "Summer 1982",
-   text = "The Lebanese Forces commander meets Israeli leaders while his rivals accuse him of collaboration.",
-   opts = {
-       {label = "Confront him", fx = "Lebanese Forces -1, Murabitun/LNM +1, Stability +1.", ai = 1,
-        run = function() addFac("LF", -1); addFac("LNM", 1); add("stab", 1) end},
-       {label = "Bring him into the coalition", fx = "Lebanese Forces +1, Murabitun/LNM -1, Druze PSP -1.", ai = 2,
-        run = function() addFac("LF", 1); addFac("LNM", -1); addFac("PSP", -1) end},
-   }}
-ev{id = "bomb", from = 4, to = 13, cond = function() return besieged() end, title = "Bombardment of West Beirut", date = "July-August 1982",
-   text = "Israeli artillery, ships and aircraft pound West Beirut. Foreign television crews broadcast the damage worldwide.",
-   fx = "Lebanese Morale -1. US Pressure +2.", run = function() add("lmor", -1); add("us", 2) end}
-ev{id = "water", from = 3, to = 13, cond = function() return besieged() end, title = "Water and power cut", date = "July 1982",
-   text = "Water, electricity and fuel supplies to West Beirut are cut off during the siege.",
-   fx = "Funds -2. US Pressure +1.", run = function() add("fund", -2); add("us", 1) end}
-ev{id = "irgc", from = 4, to = 17, title = "Revolutionary Guards in Baalbek", date = "July 1982",
-   text = "Iranian Revolutionary Guards arrive in the Bekaa through Syria and begin training Lebanese Shia volunteers.",
-   fx = "Unlocks the Iranian support action.", run = function() S.iranOpen = true end}
-ev{id = "gulf", from = 1, to = 33, title = "Gulf aid", date = "1982-1985",
-   text = "Saudi Arabia and the Gulf states pledge money for relief and reconstruction.",
-   fx = "Funds +3.", run = function() add("fund", 3) end}
-ev{id = "soviet", from = 5, to = 33, title = "Soviet resupply of Syria", date = "Late 1982",
-   text = "Moscow replaces Syria's lost aircraft and sends modern SA-5 air-defence systems with Soviet crews.",
-   fx = "Syria +1. Israeli Air Superiority -1.", run = function() add("syr", 1); add("air", -1) end}
-ev{id = "fez", from = 13, to = 18, title = "The Fez summit", date = "September 1982",
-   text = "Arab leaders meeting in Fez adopt a common peace plan and call for Israel's withdrawal from Lebanon.",
-   fx = "Lebanese Morale +1. US Pressure +1.", run = function() add("lmor", 1); add("us", 1) end}
-ev{id = "chouf", from = 18, to = 33, title = "Clashes in the Chouf", date = "1983",
-   text = "Druze and Lebanese Forces militias clash in the mountain villages.",
-   fx = "Stability -1.", run = function() add("stab", -1) end}
-ev{id = "reserv", from = 18, to = 33, title = "Reservists protest", date = "1983",
-   text = "Israeli reservists returning from Lebanon campaign against the war, and a few refuse to serve there again.",
-   fx = "Israeli Morale -1.", run = function() add("imor", -1) end}
-ev{id = "costocc", from = 18, to = 33, cond = function() return deep() >= 2 end, title = "The cost of occupation", date = "1983-1984",
-   text = "Casualties mount as the IDF holds long supply lines through hostile territory.",
-   fx = "Israeli Morale -1.", run = function() add("imor", -1) end}
-ev{id = "unifil", from = 1, to = 33, cond = function() return S.p.COAST >= 4 end, title = "UNIFIL stands its ground", date = "1982-1985",
-   text = "UN peacekeepers keep their posts in the south and report on every movement.",
-   fx = "Coastal Road fortification +1 (up to 2).", run = function() S.lfort.COAST = math.min(2, S.lfort.COAST + 1) end}
-ev{id = "port", from = 1, to = 33, cond = function() return S.p.COAST >= 1 end, title = "The port of Beirut reopens", date = "1982-1985",
-   text = "Ships return to the port of Beirut and customs revenue flows again.",
-   fx = "Funds +2.", run = function() add("fund", 2) end}
-ev{id = "amalt", from = 18, to = 33, title = "Amal turns against the occupation", date = "1983",
-   text = "Shia villagers who at first welcomed the end of PLO rule in the south turn against the Israeli presence.",
-   fx = "Amal +1. Resistance +1.", run = function() addFac("AMAL", 1); add("res", 1) end}
-ev{id = "islres", from = 20, to = 33, cond = function() return S.irn >= 1 end, title = "The Islamic Resistance", date = "1983-1985",
-   text = "New Iranian-backed Shia groups carry out attacks on Israeli forces in the south.",
-   fx = "Resistance +1. Stability -1. US Pressure -1.", run = function() add("res", 1); add("stab", -1); add("us", -1) end}
-ev{id = "infl", from = 19, to = 33, title = "Israel's economic crisis", date = "1983-1984",
-   text = "Inflation in Israel heads towards several hundred percent a year, and the bank shares crash of October 1983 shakes confidence.",
-   fx = "Israeli Morale -1.", run = function() add("imor", -1) end}
-ev{id = "lira", from = 18, to = 33, title = "The lira slides", date = "1984",
-   text = "The Lebanese pound begins to lose value as the state's revenues collapse.",
-   fx = "Funds -2.", run = function() add("fund", -2) end}
-ev{id = "usaid", from = 18, to = 26, cond = function() return S.mnf end, title = "US aid to the Lebanese Army", date = "1983",
-   text = "American trainers and equipment help rebuild the Lebanese Army's brigades.",
-   fx = "Lebanese Army +1. Funds +1.", run = function() addFac("LAF", 1); add("fund", 1) end}
-ev{id = "saudi", from = 5, to = 20, title = "Saudi mediation", date = "1982-1983",
-   text = "Saudi envoys broker local truces between the Lebanese factions.",
-   fx = "Stability +1.", run = function() add("stab", 1) end}
-ev{id = "idfraid", from = 18, to = 33, cond = function() return deep() > 0 end, title = "IDF sweeps in the south", date = "1983-1984",
-   text = "Israeli units search villages and detain suspected fighters.",
-   fx = "Lebanese Morale -1. Israeli Morale +1.", run = function() add("lmor", -1); add("imor", 1) end}
-
-function eventById(id) for _, e in ipairs(EVENTS) do if e.id == id then return e end end end
-
-function queueEvents()
-    S.queue = {}
-    for _, e in ipairs(EVENTS) do
-        if e.turn == S.turn and not S.firedEv[e.id] and (not e.cond or e.cond()) then table.insert(S.queue, e.id) end
-    end
-    if #S.queue == 0 and math.random() < 0.65 then
-        local pool = {}
-        for _, e in ipairs(EVENTS) do
-            if e.from and S.turn >= e.from and S.turn <= e.to and not S.firedEv[e.id] and (not e.cond or e.cond()) then table.insert(pool, e.id) end
-        end
-        if #pool > 0 then table.insert(S.queue, pool[math.random(1, #pool)]) end
-    end
+    return deck
 end
 
 ----------------------------------------------------------------- turn flow
 function startGame(diff)
+    local g, fl = S.guids, S.flip
     S = freshState()
+    S.guids, S.flip = g, fl
     S.diff = diff or "normal"
-    S.imor = 10
-    if S.diff == "easy" then S.fund = 8; S.imor = 9 elseif S.diff == "hard" then S.fund = 5 end
-    S.built = true
-    log("The war begins. Difficulty: " .. S.diff .. ".")
-    beginTurn()
+    if S.diff == "easy" then S.lmor = 8; S.fund = 5; S.resv = 8; S.us = 2
+    elseif S.diff == "hard" then S.lmor = 6; S.fund = 3; S.resv = 10 end
+    S.deck = buildDeck()
+    log("The war begins. Difficulty: " .. S.diff .. ".", false)
+    S.stage = "draw"
+    if HEADLESS then drawCard() end
 end
 
-function beginTurn()
-    S.phase = (S.turn >= PHASE2_TURN) and 2 or 1
-    S.reagan = false
+function drawCard()
+    if S.stage ~= "draw" then return end
+    S.drawn = S.drawn + 1
+    local id = S.deck[S.drawn]
+    S.card = id
+    local c = CARDS[id]
+    S.cardLog = {}
+    S.init = ""
     S.used = {}
-    queueEvents()
-    nextEvent()
-end
-
-function nextEvent()
-    if S.result then return finish() end
-    if #S.queue > 0 then
-        local id = table.remove(S.queue, 1)
-        S.firedEv[id] = true
-        local e = eventById(id)
-        S.pending = id
-        S.stage = "event"
-        if e.opts then
-            -- the player chooses
-        else
-            e.run()
-            log("EVENT - " .. e.title .. ": " .. e.fx)
-            checkInstant()
-        end
-        if HEADLESS then
-            if e.opts then chooseOption(aiOption(e)) else S.pending = nil; nextEvent() end
-            return
-        end
-        refreshUI()
+    if c.era ~= S.era then
+        S.era = c.era
+        log("ERA " .. ({"I: INVASION", "II: OCCUPATION", "III: WITHDRAWAL"})[S.era] .. " BEGINS. Syrian units rotate home: Dependency -2.")
+        add("dep", -2)
+    end
+    log("CARD - " .. c.title .. " (" .. c.date .. ")")
+    if c.opts then
+        S.stage = "choice"
+        if HEADLESS then chooseOption(aiOption(c)) end
         return
     end
-    S.pending = nil
-    israelTurn()
-    if S.result then return finish() end
-    S.stage = "report"
-    S.ap = lebAP()
-    if HEADLESS then
-        S.stage = "leb"; lebAITurn(); endTurn(); return
-    end
-    refreshUI()
-end
-
-function aiOption(e)
-    local best, bi = -1, 1
-    for i, o in ipairs(e.opts) do
-        local sc = o.ai + math.random() * 0.5
-        if sc > best then best, bi = sc, i end
-    end
-    return bi
+    c.run()
+    afterCard()
 end
 
 function chooseOption(i)
-    local e = eventById(S.pending)
-    if not e or not e.opts then return end
-    local o = e.opts[i]
+    if S.stage ~= "choice" then return end
+    local c = CARDS[S.card]
+    local o = c.opts[i]
+    log("Chose: " .. o.label .. ".")
     o.run()
-    log("EVENT - " .. e.title .. ": " .. o.label .. " (" .. o.fx .. ")")
-    S.pending = nil
-    checkInstant()
-    nextEvent()
+    afterCard()
+end
+
+function afterCard()
+    local c = CARDS[S.card]
+    checkEnd()
+    if S.result then return finish() end
+    if c.final then S.result = finalResult(); return finish() end
+    initiativePhase()
+    checkEnd()
+    if S.result then return finish() end
+    S.ap = cardAP(c)
+    S.stage = "card"
+    if HEADLESS then S.stage = "act"; lebAITurn(); endTurn() end
+end
+
+function aiOption(c)
+    local best, bi = -1, 1
+    for i, o in ipairs(c.opts) do local sc = o.ai + math.random() * 0.6 if sc > best then best, bi = sc, i end end
+    return bi
 end
 
 function endTurn()
     if S.result then return finish() end
-    -- upkeep
-    local inc = 2 + ((S.p.COAST >= 1) and 1 or 0) + S.irn + ((S.stab >= 6) and 1 or 0)
-    add("fund", inc)
-    if S.phase == 2 then
-        local d = deep()
-        local th = ({easy = 5, normal = 8, hard = 9})[S.diff] or 8
-        local drain = ((d >= th) and 1 or 0) + ((d >= th + 4) and 1 or 0)
-        if drain > 0 then add("imor", -drain); log("The occupation costs Israel " .. drain .. " Morale.") end
+    S.cardLog = {}
+    if S.fund <= 0 then add("lmor", -1); log("The army goes unpaid (Morale -1).")
+    else add("fund", -1) end
+    if S.era >= 2 and not S.withdrawn and depth() >= 9 then add("resv", -1); log("Holding so much of Lebanon costs Israel: Resolve -1.") end
+    if S.dep >= 7 then unrest("LF", 1) end
+    for _, id in ipairs(FACTION_ORDER) do
+        if not S.revolted[id] and S.unrest[id] >= 5 then
+            S.revolted[id] = true; add("lmor", (id == "LNM") and -2 or -1)
+            log("THE " .. string.upper(FACTION_INFO[id].name) .. " REVOLT against the government. Morale -" .. ((id == "LNM") and 2 or 1) .. ".")
+        end
     end
-    if not S.isrGained and S.lmor < 8 then add("lmor", 1); log("The lines held this turn (Lebanese Morale +1).") end
-    if S.phase == 2 and deep() <= 4 and S.imor < 8 then add("imor", 1); log("With no troops beyond the security zone, Israeli Morale recovers (+1).") end
-    if besieged() then
-        S.siege = S.siege + 1
-        if S.siege % 3 == 0 then add("lmor", -1); log("The siege of Beirut grinds on (Lebanese Morale -1).") end
-    else
-        S.siege = 0
-    end
-    local per = (S.phase == 2) and 5 or 4
-    while S.icas >= per do S.icas = S.icas - per; add("imor", -1); log("Israeli casualties mount (Israeli Morale -1).") end
-    if S.stab <= 2 then
-        local id = FACTION_ORDER[math.random(1, #FACTION_ORDER)]
-        if S.fac[id] > 0 then addFac(id, -1); log("Instability: " .. FACTION_INFO[id].name .. " loyalty -1.") end
-    end
-    for _, id in ipairs({"LAF", "PSP", "AMAL", "LNM"}) do
-        if S.fac[id] == 0 then add("stab", -1); log(FACTION_INFO[id].name .. " has broken with the government (Stability -1).") break end
-    end
-    if S.stab == 0 then add("lmor", -1); log("The state is collapsing (Lebanese Morale -1).") end
-    if S.us >= 10 then add("imor", -1); log("Washington threatens to suspend aid (Israeli Morale -1).") end
-    if S.us > 0 then add("us", -1) end
     if S.mnfT > 0 then S.mnfT = S.mnfT - 1 end
     if S.freeze > 0 then S.freeze = S.freeze - 1 end
-    for _, f in ipairs(FRONTS) do if S.ifort[f.id] > 0 and math.random() < 0.3 then S.ifort[f.id] = S.ifort[f.id] - 1 end end
-    checkInstant()
+    if S.resv <= 0 then
+        for _, f in ipairs(FRONTS) do local n = 0 while S.p[f.id] < f.gold and n < 2 do pushBack(f.id, 1, "Israel pulls back"); n = n + 1 end end
+        S.resv = 5
+        log("ISRAEL'S WILL BREAKS. Every army pulls back up to 2 spaces, no further than its border strip. Resolve resets to 5.")
+    end
+    checkEnd()
     if S.result then return finish() end
-    S.turn = S.turn + 1
-    if S.turn > #TURNS then
-        S.result = finalResult()
-        return finish()
-    end
-    beginTurn()
+    S.stage = "draw"
+    if HEADLESS then drawCard() end
 end
 
-function israeliEndsTaken()
-    local n = 0
-    for _, f in ipairs(FRONTS) do if S.p[f.id] >= nsp(f) then n = n + 1 end end
-    return n
-end
-function heartlandsFallen()
-    local n = 0
-    for _, f in ipairs(FRONTS) do if S.p[f.id] < 0 then n = n + 1 end end
-    return n
-end
-
-function checkInstant()
+function checkEnd()
     if S.result then return end
-    if israeliEndsTaken() >= 2 then S.result = "rump_isr"
-    elseif heartlandsFallen() >= 3 then S.result = "rump_leb"
-    elseif S.lmor <= 0 then S.result = (S.p.COAST < 0) and "rump_leb" or "collapse"
-    elseif S.imor <= 0 then
-        for _, f in ipairs(FRONTS) do
-            while S.p[f.id] < f.border do moveLine(f, 1) end
-        end
-        S.imor = 3; S.withdraw = false
-        for _, f in ipairs(FRONTS) do S.ifort[f.id] = 0 end
-        log("ISRAEL'S GOVERNMENT FALLS. Its successor orders a full withdrawal to the international border (Israeli Morale reset to 3).")
-        if israeliEndsTaken() >= 2 then S.result = "rump_isr" end
-    end
+    if citiesTaken() >= 2 then S.result = "rump_isr"
+    elseif S.lmor <= 0 or revolts() >= 3 then S.result = "collapse"
+    elseif S.dep >= 10 then S.result = "protect" end
 end
 
 function finalResult()
-    if S.p.COAST < 0 and (heartlandsFallen() >= 2 or S.stab <= 2) then return "rump_leb" end
-    for _, f in ipairs(FRONTS) do if S.p[f.id] < f.sz then return "occupied" end end
+    for _, f in ipairs(FRONTS) do if S.p[f.id] < f.gold then return "occupied" end end
     return "stalemate"
 end
 
@@ -944,6 +719,58 @@ function finish()
         refreshUI()
         broadcastToAll(r[1] .. " - " .. r[2], {1, 0.85, 0.4})
         updateChronicle()
+    end
+end
+
+----------------------------------------------------------------- simple player (used for testing)
+function threat(f)
+    local p = S.p[f.id]
+    if p >= #f.spaces then return 0 end
+    local w = ({0, 6, 3, 2, 1.2, 1, 0.6, 0.5, 0.4})[p + 1] or 0.3
+    if f.id == "BEKAA" and S.freeze > 0 then w = w * 0.2 end
+    local share = ({COAST = 0.45, MOUNT = 0.35, BEKAA = 0.2})[f.id]
+    return w * share
+end
+
+function lebAIChoose()
+    if S.lmor <= 4 and canDo("rally") then return "rally" end
+    if S.fund <= 1 and canDo("loans") then return "loans" end
+    for _, id in ipairs(FACTION_ORDER) do
+        if not S.revolted[id] and S.unrest[id] >= 4 then
+            if canDo("concede", id) then return "concede", id end
+            if S.lmor >= 5 and canDo("repress", id) then return "repress", id end
+        end
+    end
+    if canDo("evac") and S.p.COAST <= 1 and not beirutProtected() then return "evac" end
+    local bf, bt = nil, 0
+    for _, f in ipairs(FRONTS) do local t = threat(f) if not S.brig[f.id] and t > bt then bf, bt = f, t end end
+    if bf and bt >= 1 and S.dep <= 5 and canDo("brigade", bf.id) then return "brigade", bf.id end
+    if S.us < 4 and S.p.COAST <= 2 and canDo("appeal") then return "appeal" end
+    local of, oc = nil, 0
+    for _, f in ipairs(FRONTS) do
+        if canDo("offensive", f.id) then
+            local c = offChance(f) + threat(f) * 0.15
+            if S.p[f.id] >= f.gold then c = c - 0.2 end
+            if c > oc then of, oc = f, c end
+        end
+    end
+    if of and oc >= 0.4 then return "offensive", of.id end
+    for _, id in ipairs(FACTION_ORDER) do
+        if not S.revolted[id] and S.unrest[id] >= 3 and S.fund >= 2 and canDo("concede", id) then return "concede", id end
+    end
+    if canDo("loans") and S.fund <= 4 then return "loans" end
+    if of and oc >= 0.25 then return "offensive", of.id end
+    if S.lmor <= 6 and canDo("rally") then return "rally" end
+    return nil
+end
+
+function lebAITurn()
+    local guard = 0
+    while S.stage == "act" and S.ap > 0 and guard < 12 and not S.result do
+        guard = guard + 1
+        local a, arg = lebAIChoose()
+        if not a then break end
+        if not doAction(a, arg) then break end
     end
 end
 
@@ -972,20 +799,19 @@ end
 ----------------------------------------------------------------- TTS: board
 function obj(g) if g == nil or g == "" then return nil end return getObjectFromGUID(g) end
 
+function markerKeys()
+    local t = {"ERA"}
+    for _, f in ipairs(FRONTS) do table.insert(t, "A_" .. f.id) end
+    for _, tr in ipairs(TRACKS) do table.insert(t, tr[1]) end
+    for _, id in ipairs(FACTION_ORDER) do table.insert(t, id) end
+    return t
+end
+
 function boardIntact()
     if not S.guids or not S.guids.board then return false end
     if obj(S.guids.board) == nil then return false end
     for _, k in ipairs(markerKeys()) do if obj(S.guids[k]) == nil then return false end end
     return true
-end
-
-function markerKeys()
-    local t = {"TURN"}
-    for _, f in ipairs(FRONTS) do table.insert(t, "F_" .. f.id) end
-    for _, tr in ipairs(TRACKS) do table.insert(t, tr[1]) end
-    for _, tr in ipairs(PATRONS) do table.insert(t, tr[1]) end
-    for _, id in ipairs(FACTION_ORDER) do table.insert(t, id) end
-    return t
 end
 
 function uvToWorld(u, v, lift)
@@ -1010,8 +836,7 @@ function spawnTile(url, pos, sx, sz, name, rotY)
     local data = {
         Name = "Custom_Tile",
         Transform = {posX = pos[1], posY = pos[2], posZ = pos[3], rotX = 0, rotY = rotY, rotZ = 0, scaleX = 1, scaleY = 1, scaleZ = 1},
-        ColorDiffuse = {r = 1, g = 1, b = 1}, Locked = true, Grid = false, Snap = false, Tooltip = false,
-        Nickname = name or "",
+        ColorDiffuse = {r = 1, g = 1, b = 1}, Locked = true, Grid = false, Snap = false, Tooltip = false, Nickname = name or "",
         CustomImage = {ImageURL = url, ImageSecondaryURL = url, ImageScalar = 1.0, WidthScale = 0.0,
                        CustomTile = {Type = 0, Thickness = 0.1, Stackable = false, Stretch = true}},
     }
@@ -1039,8 +864,8 @@ function buildBoard()
     S.guids.board = spawnTile(ART_BASE .. "LB_board.jpg", {0, BOARD_Y, 0}, BOARD_W, BOARD_H, "Cedars Under Fire", rot)
     for _, k in ipairs(markerKeys()) do
         local url, size, name
-        if string.sub(k, 1, 2) == "F_" then
-            url = ART_BASE .. "LB_front_" .. string.sub(k, 3) .. ".png"; size = 1.35; name = front(string.sub(k, 3)).name
+        if string.sub(k, 1, 2) == "A_" then
+            url = ART_BASE .. "LB_army_" .. string.sub(k, 3) .. ".png"; size = 1.4; name = "Israeli army: " .. front(string.sub(k, 3)).name
         else
             url = ART_BASE .. "LB_m_" .. k .. ".png"; size = 0.85; name = k
         end
@@ -1050,21 +875,21 @@ function buildBoard()
 end
 
 function markerPos(k)
-    if k == "TURN" then local c = COORDS.turns[math.min(S.turn, #COORDS.turns)]; return uvToWorld(c[1], c[2], 0.35) end
-    if string.sub(k, 1, 2) == "F_" then
+    if k == "ERA" then local c = COORDS.eras[S.era]; return uvToWorld(c[1], c[2], 0.35) end
+    if string.sub(k, 1, 2) == "A_" then
         local f = front(string.sub(k, 3))
         local list = COORDS.fronts[f.id]
         local p = S.p[f.id]
         local c
-        if p < 0 then c = {list[1][1] - 0.012, list[1][2] - 0.025}
-        elseif p >= #list then c = {list[#list][1] + 0.012, list[#list][2] + 0.025}
-        else c = list[p + 1] end
+        if p >= #list then c = {list[#list][1] + 0.018, list[#list][2] + 0.03} else c = list[p + 1] end
+        if p == 0 then
+            local off = ({COAST = {-0.014, 0.02}, MOUNT = {0.014, 0.02}, BEKAA = {0.02, -0.005}})[f.id]
+            c = {c[1] + off[1], c[2] + off[2]}
+        end
         return uvToWorld(c[1], c[2], 0.4)
     end
-    local val, list
-    if COORDS.tracks[k] then list = COORDS.tracks[k]; val = S[string.lower(k)]
-    elseif COORDS.patrons[k] then list = COORDS.patrons[k]; val = S[string.lower(k)]
-    else list = COORDS.factions[k]; val = S.fac[k] end
+    local list, val
+    if COORDS.tracks[k] then list = COORDS.tracks[k]; val = S[string.lower(k)] else list = COORDS.factions[k]; val = S.unrest[k] end
     local c = list[clamp(val, 0, #list - 1) + 1]
     return uvToWorld(c[1], c[2], 0.35)
 end
@@ -1077,21 +902,16 @@ function placeMarkers(instant)
             local pos = markerPos(k)
             pcall(function()
                 if instant then o.setPosition(pos) else o.setPositionSmooth(pos, false, true) end
-                if string.sub(k, 1, 2) == "F_" then
+                if string.sub(k, 1, 2) == "A_" then
                     local f = front(string.sub(k, 3))
-                    o.setName(f.name .. ": " .. lineName(f))
-                    o.setDescription(frontTip(f))
+                    local m = lebMods(f)
+                    o.setName("Israeli army, " .. f.name .. ": " .. posName(f))
+                    o.setDescription("Strength " .. israeliStrength(f) .. ". Your offensive: d6 " .. ((m >= 0) and "+" or "") .. m .. ", success " .. pct(offChance(f)) .. ".")
                 end
+                if S.revolted[k] then o.setName(k .. " (IN REVOLT)") end
             end)
         end
     end
-end
-
-function frontTip(f)
-    local t = "Line at " .. lineName(f) .. ". Lebanese forts " .. S.lfort[f.id] .. ", Israeli forts " .. S.ifort[f.id] .. ".\n"
-    t = t .. "Israeli attack " .. isrAtk(f) .. " vs Lebanese defence " .. lebDef(f) .. " (" .. pct(chance(isrAtk(f), lebDef(f))) .. ").\n"
-    t = t .. "Lebanese attack " .. lebAtk(f) .. " vs Israeli defence " .. isrDef(f) .. " (" .. pct(chance(lebAtk(f), isrDef(f))) .. ")."
-    return t
 end
 
 ----------------------------------------------------------------- TTS: notebook
@@ -1100,7 +920,7 @@ function setupNotebook()
         local tabs = Notes.getNotebookTabs()
         local haveRules, haveChron = false, false
         for _, t in ipairs(tabs) do
-            if t.title == "Cedars - Rules" then haveRules = true end
+            if t.title == "Cedars - Rules" then haveRules = true; Notes.editNotebookTab({index = t.index, body = RULES_TEXT}) end
             if t.title == "Cedars - Chronicle" then haveChron = true end
         end
         if not haveRules then Notes.addNotebookTab({title = "Cedars - Rules", body = RULES_TEXT, color = "Green"}) end
@@ -1113,9 +933,7 @@ function updateChronicle()
     if HEADLESS then return end
     pcall(function()
         for _, t in ipairs(Notes.getNotebookTabs()) do
-            if t.title == "Cedars - Chronicle" then
-                Notes.editNotebookTab({index = t.index, body = table.concat(S.chron, "\n")})
-            end
+            if t.title == "Cedars - Chronicle" then Notes.editNotebookTab({index = t.index, body = table.concat(S.chron, "\n")}) end
         end
     end)
 end
@@ -1133,66 +951,58 @@ function refreshUI()
     show("mainPanel", st ~= "setup" and not S.hideMain)
     show("topBar", st ~= "setup")
     show("logPanel", st ~= "setup" and not S.hideMain)
-    show("evPanel", st == "event" or st == "report")
+    show("cardPanel", st == "card" or st == "choice")
     show("overPanel", st == "over" and not S.hideOver)
     for _, d in ipairs({"easy", "normal", "hard"}) do
         setAttr("diff_" .. d, "colors", (S.diff == d) and "#1C6B37|#2A8A4A|#14502A|#333333" or "#2A3038|#3D4756|#1B1F24|#15171A")
     end
     if st == "setup" then return end
-
-    setText("statusText", string.format("TURN %d/%d  %s  |  LEBANON  Morale %d  Stability %d  Funds %d  Actions %d  |  ISRAEL  Morale %d  Air %d  |  US pressure %d",
-        math.min(S.turn, #TURNS), #TURNS, TURNS[math.min(S.turn, #TURNS)], S.lmor, S.stab, S.fund, (st == "leb") and S.ap or 0, S.imor, S.air, S.us))
-
+    local era = ({"I Invasion", "II Occupation", "III Withdrawal"})[S.era]
+    setText("statusText", "CARD " .. S.drawn .. "/" .. #S.deck .. "  ERA " .. era .. "  |  Morale " .. S.lmor .. "  Funds " .. S.fund ..
+        "  Syrian Dependency " .. S.dep .. "  US Pressure " .. S.us .. "  Israeli Resolve " .. S.resv .. "  Resistance " .. S.res ..
+        "  |  Actions left " .. ((st == "act") and S.ap or 0))
+    local c = S.card and CARDS[S.card]
+    setText("curCard", c and ("<b>" .. c.title .. "</b> (" .. c.date .. ")") or "No card drawn yet")
+    setText("curInit", (S.init ~= "" and S.init or "-") .. "   Actions left: " .. ((st == "act") and S.ap or 0))
+    enable("drawBtn", st == "draw")
+    enable("endBtn", st == "act")
     for _, f in ipairs(FRONTS) do
         local id = f.id
-        local ia, ld, la, id_ = isrAtk(f), lebDef(f), lebAtk(f), isrDef(f)
+        local mods, why = lebMods(f)
         local tags = {}
-        if f.id == "BEKAA" and S.freeze > 0 then table.insert(tags, "ceasefire " .. S.freeze) end
-        if f.id == "COAST" and besieged() then table.insert(tags, beirutProtected() and "BEIRUT PROTECTED" or "BEIRUT BESIEGED") end
-        setText("fr_" .. id, string.format("<b>%s</b>  line: <b>%s</b> (%d/%d)%s", f.name, lineName(f), S.p[id], nsp(f) - 1,
-            #tags > 0 and ("  [" .. table.concat(tags, ", ") .. "]") or ""))
-        setText("fi_" .. id, string.format("Defence %d vs Israeli attack %d (they win %s)  |  forts L%d / I%d",
-            ld, ia, pct(chance(ia, ld)), S.lfort[id], S.ifort[id]))
-        local ok = canDo("attack", id)
-        setText("atk_" .. id, "Attack " .. pct(chance(la, id_)))
-        enable("atk_" .. id, ok)
-        enable("fort_" .. id, (canDo("fortify", id)))
-        setAttr("atk_" .. id, "tooltip", "Your attack " .. la .. " + d6 against Israeli defence " .. id_ .. " + d6. Win to move the line one space towards Israel. 1 action.")
+        if S.brig[id] then table.insert(tags, "Syrian brigade") end
+        if id == "BEKAA" and S.freeze > 0 then table.insert(tags, "ceasefire " .. S.freeze) end
+        if S.p[id] == 1 then table.insert(tags, beirutProtected() and "BEIRUT PROTECTED" or "BEIRUT IN DANGER") end
+        setText("fr_" .. id, "<b>" .. f.name .. "</b>  army at <b>" .. posName(f) .. "</b> (" .. S.p[id] .. ")" .. (#tags > 0 and ("  [" .. table.concat(tags, ", ") .. "]") or ""))
+        setText("fi_" .. id, "Israeli strength " .. israeliStrength(f) .. "  |  your modifiers " .. ((mods >= 0) and "+" or "") .. mods .. (why ~= "" and (" (" .. why .. ")") or ""))
+        setText("off_" .. id, "Offensive " .. pct(offChance(f)))
+        enable("off_" .. id, (canDo("offensive", id)))
+        enable("brig_" .. id, (canDo("brigade", id)))
     end
     for _, id in ipairs(FACTION_ORDER) do
-        local v = S.fac[id]
-        setText("fa_" .. id, string.format("<b>%s</b>  %s  (%d/3)", FACTION_INFO[id].name, "[" .. string.rep("#", v) .. string.rep("-", 3 - v) .. "]", v))
+        local v = S.unrest[id]
+        setText("fa_" .. id, "<b>" .. FACTION_INFO[id].name .. "</b>  " .. (S.revolted[id] and "IN REVOLT" or ("unrest " .. v .. "/5  [" .. string.rep("#", v) .. string.rep("-", 5 - v) .. "]")))
         setAttr("fa_" .. id, "tooltip", FACTION_INFO[id].eff)
-        enable("neg_" .. id, (canDo("negotiate", id)))
+        enable("con_" .. id, (canDo("concede", id)))
+        enable("rep_" .. id, (canDo("repress", id)))
     end
-    local sb = (S.syr == 0) and -1 or (S.syr - 1)
-    setText("pa_SYR", "<b>Syria</b> " .. S.syr .. "/4: Bekaa " .. ((sb >= 0) and "+" or "") .. sb .. (S.syr >= 3 and ", Mountain +1" or ""))
-    setText("pa_PLO", string.format("<b>PLO</b> %d/4: %s", S.plo, S.plo >= 2 and "+1 Coast and Mountain" or "no bonus"))
-    setText("pa_US", string.format("<b>US pressure</b> %d/10: %s", S.us, (S.us >= 8 and "Israel -2 actions, Beirut protected") or (S.us >= 5 and "Israel -1 action") or "no effect yet"))
-    setText("pa_IRN", string.format("<b>Iran</b> %d/2  <b>Resistance</b> %d/3%s", S.irn, S.res, S.iranOpen and "" or "  (Iran: locked)"))
-    for _, k in ipairs({"syria", "sam", "appeal", "plo", "iran", "rally", "tax", "raid"}) do enable("btn_" .. k, (canDo(k))) end
-    enable("endBtn", st == "leb")
-
+    for _, k in ipairs({"appeal", "loans", "rally", "evac"}) do enable("btn_" .. k, (canDo(k))) end
+    setText("ploText", S.plo and "PLO in Beirut: +1 to Coast and Mountain offensives." or "The PLO has left Lebanon.")
     local lines = {}
     for i = math.max(1, #S.log - 13), #S.log do table.insert(lines, S.log[i]) end
     setText("logText", table.concat(lines, "\n"))
-
-    if st == "event" then
-        local e = eventById(S.pending)
-        setText("evTitle", e.title)
-        setText("evDate", e.date)
-        setText("evText", e.text .. (e.opts and "" or ("\n\n<b>Effect:</b> " .. e.fx)))
-        show("evOpt1", e.opts ~= nil); show("evOpt2", e.opts ~= nil); show("evOk", e.opts == nil)
-        if e.opts then
-            setText("evOpt1", e.opts[1].label); setAttr("evOpt1", "tooltip", e.opts[1].fx)
-            setText("evOpt2", e.opts[2].label); setAttr("evOpt2", "tooltip", e.opts[2].fx)
-            setText("evText", e.text .. "\n\n<b>" .. e.opts[1].label .. ":</b> " .. e.opts[1].fx .. "\n<b>" .. e.opts[2].label .. ":</b> " .. e.opts[2].fx)
+    if (st == "card" or st == "choice") and c then
+        setText("cTitle", c.title)
+        setText("cDate", c.date .. "   -   " .. c.ap .. " action" .. (c.ap == 1 and "" or "s") .. ((st == "card" and S.ap ~= c.ap) and (" (you have " .. S.ap .. ")") or ""))
+        local body = "<i>" .. c.text .. "</i>\n\n"
+        if st == "choice" then
+            body = body .. "<b>" .. c.opts[1].label .. ":</b> " .. c.opts[1].fx .. "\n<b>" .. c.opts[2].label .. ":</b> " .. c.opts[2].fx
+        else
+            body = body .. "<b>Effect:</b> " .. (c.fx or "") .. "\n\n" .. table.concat(S.cardLog, "\n")
         end
-    elseif st == "report" then
-        setText("evTitle", "Israel's turn")
-        setText("evDate", TURNS[S.turn])
-        setText("evText", table.concat(S.report, "\n"))
-        show("evOpt1", false); show("evOpt2", false); show("evOk", true)
+        setText("cText", body)
+        show("cOpt1", st == "choice"); show("cOpt2", st == "choice"); show("cOk", st == "card")
+        if st == "choice" then setText("cOpt1", c.opts[1].label); setText("cOpt2", c.opts[2].label) end
     end
     if st == "over" then
         local r = RESULT_TEXT[S.result]
@@ -1209,26 +1019,19 @@ function uiClick(player, value, id)
     if id == "rebuildBtn" then buildBoard(); return end
     if id == "btnHide" then S.hideMain = not S.hideMain; setText("btnHide", S.hideMain and "Show panel" or "Hide panel"); refreshUI(); return end
     if id == "overClose" then S.hideOver = true; refreshUI(); return end
-    if id == "newBtn" then S = (function() local g, fl = S.guids, S.flip; local s = freshState(); s.guids = g; s.flip = fl; return s end)(); refreshUI(); placeMarkers(false); return end
-    if id == "evOk" then
-        if S.stage == "event" then S.pending = nil; nextEvent()
-        elseif S.stage == "report" then S.stage = "leb" end
-        refreshUI(); updateChronicle(); return
-    end
-    if id == "evOpt1" or id == "evOpt2" then chooseOption(id == "evOpt1" and 1 or 2); refreshUI(); return end
-    if id == "endBtn" then
-        if S.stage ~= "leb" then return end
-        log("Lebanon ends its turn.", false)
-        endTurn(); refreshUI(); updateChronicle(); return
-    end
+    if id == "newBtn" then local g, fl = S.guids, S.flip; S = freshState(); S.guids, S.flip = g, fl; refreshUI(); placeMarkers(false); return end
+    if id == "drawBtn" then drawCard(); refreshUI(); updateChronicle(); return end
+    if id == "cOk" then if S.stage == "card" then S.stage = "act" end; refreshUI(); return end
+    if id == "cOpt1" or id == "cOpt2" then chooseOption(id == "cOpt1" and 1 or 2); refreshUI(); updateChronicle(); return end
+    if id == "endBtn" then if S.stage == "act" then endTurn(); refreshUI(); updateChronicle() end; return end
     local ok, msg
     local act, arg = string.match(id, "^(%a+)_(%a+)$")
-    if act == "atk" then ok, msg = doAction("attack", arg)
-    elseif act == "fort" then ok, msg = doAction("fortify", arg)
-    elseif act == "neg" then ok, msg = doAction("negotiate", arg)
-    elseif act == "btn" then ok, msg = doAction(arg)
-    end
+    if act == "off" then ok, msg = doAction("offensive", arg)
+    elseif act == "brig" then ok, msg = doAction("brigade", arg)
+    elseif act == "con" then ok, msg = doAction("concede", arg)
+    elseif act == "rep" then ok, msg = doAction("repress", arg)
+    elseif act == "btn" then ok, msg = doAction(arg) end
     if ok == false and msg then broadcastToColor(msg, player.color, {1, 0.6, 0.5}) end
-    if S.result then finish() end
+    if S.result and S.stage ~= "over" then finish() end
     refreshUI()
 end
