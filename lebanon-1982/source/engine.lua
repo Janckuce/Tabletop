@@ -785,7 +785,7 @@ function buildBoard()
     S.guids = {}
     local rot = (S.flip == 1) and 180 or 0
     S.guids.felt = spawnTile(FELT_URL, {0, BOARD_Y - 0.15, 0}, 64, 46, "War room", 0)
-    S.guids.board = spawnTile(ART_BASE .. "LB_board.jpg", {0, BOARD_Y, 0}, BOARD_W, BOARD_H, "Cedars Under Fire", rot)
+    S.guids.board = spawnTile(ART_BASE .. "LB_board_v2.jpg", {0, BOARD_Y, 0}, BOARD_W, BOARD_H, "Cedars Under Fire", rot)
     for _, k in ipairs(markerKeys()) do
         local url, size, name
         if string.sub(k, 1, 2) == "A_" then

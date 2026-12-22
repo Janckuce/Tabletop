@@ -388,7 +388,7 @@ print("right column used to y =", y)
 
 surf.write_to_png("/tmp/board.png")
 from PIL import Image
-Image.open("/tmp/board.png").convert("RGB").save(os.path.join(OUT, "LB_board.jpg"), quality=88)
+Image.open("/tmp/board.png").convert("RGB").save(os.path.join(OUT, "LB_board_v2.jpg"), quality=88)
 json.dump(coords, open(COORDS, "w"), indent=1)
 
 # ------------------------------------------------------------------ markers
