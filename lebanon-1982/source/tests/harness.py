@@ -29,10 +29,31 @@ def make(headless=True, seed=0):
         o.setName=function() end
         o.setDescription=function() end
         o.destruct=function() _objs[o.guid]=nil end
+        o.setRotation=function() end
+        o.getGMNotes=function() return o.gm or '' end
+        o.type='Card'
+        o.getObjects=function() return o.contents or {} end
+        o.takeObject=function(t)
+            local n = mkobj(); n.gm = 'cuf:'..'x'
+            for i,e in ipairs(o.contents or {}) do if e.guid == t.guid then n.gm = e.gm_notes; table.remove(o.contents, i) break end end
+            if t.callback_function then t.callback_function(n) end
+            return n
+        end
         _objs[o.guid]=o
         return o
     end
-    function spawnObjectData(t) local o = mkobj(); if t.callback_function then t.callback_function(o) end; return o end
+    function spawnObjectData(t)
+        local o = mkobj()
+        local d = t.data
+        o.gm = d.GMNotes
+        if d.Name == 'Deck' then
+            o.type = 'Deck'; o.contents = {}
+            for i, c in ipairs(d.ContainedObjects) do table.insert(o.contents, {guid='c'..i..o.guid, gm_notes=c.GMNotes, nickname=c.Nickname, name=c.Nickname}) end
+        end
+        if t.callback_function then t.callback_function(o) end
+        return o
+    end
+    function getAllObjects() local t = {} for _, o in pairs(_objs) do table.insert(t, o) end return t end
     function getObjectFromGUID(g) return _objs[g] end
     """)
     g.JSON.encode = lambda t: json.dumps(lua_to_py(t))

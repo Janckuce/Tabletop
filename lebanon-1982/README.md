@@ -23,7 +23,7 @@ Notebook tab *Cedars - Chronicle*.
 The art in `art/` is loaded straight from this repository. **Keep this folder at this path on `main`.**
 
 ## Source
-`source/` holds the generators: `make_board.py` (map from Natural Earth data), `engine.lua` (rules, all 42 cards, UI logic),
+`source/` holds the generators: `make_board.py` (map from Natural Earth data), `make_cards.py` (the 42 event cards, read from the engine), `engine.lua` (rules, all 42 cards, UI logic),
 `build_save.py` (builds `global.lua`, `global.xml` and the save), `make_rules.py` (PDF), and `tests/`
 (headless Lua simulations with lupa).
 

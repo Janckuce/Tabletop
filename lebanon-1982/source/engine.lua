@@ -541,6 +541,7 @@ function startGame(diff)
     elseif S.diff == "hard" then S.lmor = 6; S.fund = 3; S.resv = 10 end
     S.deck = buildDeck()
     log("The war begins. Difficulty: " .. S.diff .. ".", false)
+    if not HEADLESS then pcall(rebuildCards) end
     S.stage = "draw"
     if HEADLESS then drawCard() end
 end
@@ -560,6 +561,10 @@ function drawCard()
         add("dep", -2)
     end
     log("CARD - " .. c.title .. " (" .. c.date .. ")")
+    if not HEADLESS then
+        pcall(placeDrawn, id)
+        broadcastToAll("Event card: " .. c.title .. " (" .. c.date .. ")", {0.95, 0.85, 0.6})
+    end
     if c.opts then
         S.stage = "choice"
         if HEADLESS then chooseOption(aiOption(c)) end
@@ -587,8 +592,8 @@ function afterCard()
     checkEnd()
     if S.result then return finish() end
     S.ap = cardAP(c)
-    S.stage = "card"
-    if HEADLESS then S.stage = "act"; lebAITurn(); endTurn() end
+    S.stage = "act"
+    if HEADLESS then lebAITurn(); endTurn() end
 end
 
 function aiOption(c)
@@ -714,7 +719,8 @@ function onLoad(saved)
     if not ok then S = freshState() end
     if HEADLESS then return end
     Wait.frames(function()
-        if not boardIntact() then buildBoard() else placeMarkers(true) end
+        if not boardIntact() then buildBoard()
+        else placeMarkers(true); if not cardsPresent() then pcall(rebuildCards) end end
         setupNotebook()
         refreshUI()
     end, 20)
@@ -796,6 +802,139 @@ function buildBoard()
         S.guids[k] = spawnToken(url, markerPos(k), size, name)
     end
     Wait.time(function() placeMarkers(true) end, 7)
+    pcall(rebuildCards)
+end
+
+----------------------------------------------------------------- TTS: event cards on the table
+CARD_FACE = {ART_BASE .. "LB_cards_1.jpg", ART_BASE .. "LB_cards_2.jpg"}
+CARD_BACK = ART_BASE .. "LB_card_back.jpg"
+CARD_SCALE = 2.0
+SPOT = {deck = {-26.5, 9}, cur = {-26.5, 0}, discard = {-26.5, -9}}
+
+function spotPos(name, lift) local q = SPOT[name]; return {q[1] * S.flip, BOARD_Y + (lift or 0.4), q[2] * S.flip} end
+function cardRot(faceUp) return {0, (S.flip == 1) and 180 or 0, faceUp and 0 or 180} end
+function cardIndex(id) for i, cid in ipairs(ORDER) do if cid == id then return i end end end
+function customDeck()
+    local t = {}
+    for k = 1, 2 do
+        t[tostring(k)] = {FaceURL = CARD_FACE[k], BackURL = CARD_BACK, NumWidth = 7, NumHeight = 3, BackIsHidden = true, UniqueBack = false, Type = 0}
+    end
+    return t
+end
+function cardDesc(c)
+    if c.opts then return c.text .. "\n\nA. " .. c.opts[1].label .. ": " .. c.opts[1].fx .. "\nB. " .. c.opts[2].label .. ": " .. c.opts[2].fx end
+    return c.text .. "\n\n" .. c.fx
+end
+function cardData(id, pos, faceUp)
+    local i = cardIndex(id)
+    local sheet = (i <= 21) and 1 or 2
+    local c = CARDS[id]
+    local cd = {}
+    cd[tostring(sheet)] = customDeck()[tostring(sheet)]
+    local r = cardRot(faceUp)
+    return {
+        Name = "Card", CardID = sheet * 100 + ((i - 1) % 21), Nickname = c.title, Description = cardDesc(c), GMNotes = "cuf:" .. id,
+        Transform = {posX = pos[1], posY = pos[2], posZ = pos[3], rotX = r[1], rotY = r[2], rotZ = r[3], scaleX = CARD_SCALE, scaleY = 1, scaleZ = CARD_SCALE},
+        ColorDiffuse = {r = 1, g = 1, b = 1}, Locked = false, Tooltip = true, CustomDeck = cd,
+    }
+end
+function deckData(ids, pos, faceUp, name)
+    local cards, dids = {}, {}
+    for _, id in ipairs(ids) do
+        local d = cardData(id, pos, faceUp)
+        table.insert(cards, d); table.insert(dids, d.CardID)
+    end
+    local r = cardRot(faceUp)
+    return {
+        Name = "Deck", Nickname = name, GMNotes = "cuf:deck", DeckIDs = dids, CustomDeck = customDeck(), ContainedObjects = cards,
+        Transform = {posX = pos[1], posY = pos[2], posZ = pos[3], rotX = r[1], rotY = r[2], rotZ = r[3], scaleX = CARD_SCALE, scaleY = 1, scaleZ = CARD_SCALE},
+        ColorDiffuse = {r = 1, g = 1, b = 1}, Locked = false, Tooltip = true,
+    }
+end
+function isOurs(o)
+    local okN, n = pcall(function() return o.getGMNotes() end)
+    if okN and n and string.sub(n, 1, 4) == "cuf:" then return true end
+    local okT, t = pcall(function() return o.type end)
+    if okT and t == "Deck" then
+        local okC, list = pcall(function() return o.getObjects() end)
+        if okC and list then
+            for _, e in ipairs(list) do if e.gm_notes and string.sub(e.gm_notes, 1, 4) == "cuf:" then return true end end
+        end
+    end
+    return false
+end
+function cardsPresent()
+    for _, o in ipairs(getAllObjects()) do if isOurs(o) then return true end end
+    return false
+end
+function spawnPile(ids, spot, faceUp, name)
+    if #ids == 0 then return nil end
+    local pos = spotPos(spot)
+    local data = (#ids == 1) and cardData(ids[1], pos, faceUp) or deckData(ids, pos, faceUp, name)
+    if #ids == 1 then data.Nickname = CARDS[ids[1]].title end
+    local o = spawnObjectData({data = data})
+    return o
+end
+
+function rebuildCards()
+    for _, o in ipairs(getAllObjects()) do if isOurs(o) then pcall(function() o.destruct() end) end end
+    local deckIds = {}
+    if S.stage == "setup" or #S.deck == 0 then
+        for _, id in ipairs(ORDER) do table.insert(deckIds, id) end
+    else
+        for i = S.drawn + 1, #S.deck do table.insert(deckIds, S.deck[i]) end
+    end
+    local played = {}
+    for i = 1, S.drawn - 1 do table.insert(played, S.deck[i]) end
+    spawnPile(deckIds, "deck", false, "Event deck")
+    spawnPile(played, "discard", true, "Played cards")
+    if S.card and S.drawn > 0 and S.stage ~= "setup" then
+        local o = spawnObjectData({data = cardData(S.card, spotPos("cur"), true)})
+        o.setLock(true)
+        S.guids.cur = o.getGUID()
+    else
+        S.guids.cur = nil
+    end
+end
+
+function placeDrawn(id)
+    -- the card that was in play goes to the discard pile
+    local prev = obj(S.guids.cur)
+    if prev then
+        prev.setLock(false)
+        prev.setRotation(cardRot(true))
+        prev.setPositionSmooth(spotPos("discard", 1.2), false, true)
+    end
+    S.guids.cur = nil
+    local key = "cuf:" .. id
+    local function land(o)
+        o.setRotation(cardRot(true))
+        o.setPositionSmooth(spotPos("cur", 0.25), false, true)
+        Wait.time(function() if o ~= nil then pcall(function() o.setLock(true) end) end end, 1.2)
+        S.guids.cur = o.getGUID()
+    end
+    for _, o in ipairs(getAllObjects()) do
+        local okN, n = pcall(function() return o.getGMNotes() end)
+        if okN and n == key and o.type == "Card" then land(o); return end
+    end
+    for _, o in ipairs(getAllObjects()) do
+        if o.type == "Deck" then
+            local okC, list = pcall(function() return o.getObjects() end)
+            if okC and list then
+                for _, e in ipairs(list) do
+                    if e.gm_notes == key or e.nickname == CARDS[id].title then
+                        o.takeObject({guid = e.guid, position = spotPos("cur", 0.8), rotation = cardRot(true), smooth = true,
+                                      callback_function = function(t) pcall(land, t) end})
+                        return
+                    end
+                end
+            end
+        end
+    end
+    -- not on the table any more: make a fresh copy in the play spot
+    local o = spawnObjectData({data = cardData(id, spotPos("cur"), true)})
+    o.setLock(true)
+    S.guids.cur = o.getGUID()
 end
 
 function markerPos(k)
@@ -875,7 +1014,6 @@ function refreshUI()
     show("mainPanel", st ~= "setup" and not S.hideMain)
     show("topBar", st ~= "setup")
     show("logPanel", st ~= "setup" and not S.hideMain)
-    show("cardPanel", st == "card" or st == "choice")
     show("overPanel", st == "over" and not S.hideOver)
     for _, d in ipairs({"easy", "normal", "hard"}) do
         setAttr("diff_" .. d, "colors", (S.diff == d) and "#1C6B37|#2A8A4A|#14502A|#333333" or "#2A3038|#3D4756|#1B1F24|#15171A")
@@ -886,10 +1024,17 @@ function refreshUI()
         "  Syrian Dependency " .. S.dep .. "  US Pressure " .. S.us .. "  Israeli Resolve " .. S.resv .. "  Resistance " .. S.res ..
         "  |  Actions left " .. ((st == "act") and S.ap or 0))
     local c = S.card and CARDS[S.card]
-    setText("curCard", c and ("<b>" .. c.title .. "</b> (" .. c.date .. ")") or "No card drawn yet")
+    setText("curCard", c and ("Card in play: <b>" .. c.title .. "</b> (" .. c.date .. "), " .. c.ap .. " action" .. (c.ap == 1 and "" or "s")) or "No card drawn yet: press DRAW CARD.")
     setText("curInit", (S.init ~= "" and S.init or "-") .. "   Actions left: " .. ((st == "act") and S.ap or 0))
+    show("drawBtn", st ~= "choice"); show("endBtn", st ~= "choice")
+    show("cOpt1", st == "choice"); show("cOpt2", st == "choice")
     enable("drawBtn", st == "draw")
     enable("endBtn", st == "act")
+    if st == "choice" and c then
+        setText("cOpt1", "A. " .. c.opts[1].label); setAttr("cOpt1", "tooltip", c.opts[1].fx)
+        setText("cOpt2", "B. " .. c.opts[2].label); setAttr("cOpt2", "tooltip", c.opts[2].fx)
+        setText("curInit", "Choose A or B (hover for effects; the card on the table shows them too).")
+    end
     for _, f in ipairs(FRONTS) do
         local id = f.id
         local mods, why = lebMods(f)
@@ -915,19 +1060,6 @@ function refreshUI()
     local lines = {}
     for i = math.max(1, #S.log - 13), #S.log do table.insert(lines, S.log[i]) end
     setText("logText", table.concat(lines, "\n"))
-    if (st == "card" or st == "choice") and c then
-        setText("cTitle", c.title)
-        setText("cDate", c.date .. "   -   " .. c.ap .. " action" .. (c.ap == 1 and "" or "s") .. ((st == "card" and S.ap ~= c.ap) and (" (you have " .. S.ap .. ")") or ""))
-        local body = "<i>" .. c.text .. "</i>\n\n"
-        if st == "choice" then
-            body = body .. "<b>" .. c.opts[1].label .. ":</b> " .. c.opts[1].fx .. "\n<b>" .. c.opts[2].label .. ":</b> " .. c.opts[2].fx
-        else
-            body = body .. "<b>Effect:</b> " .. (c.fx or "") .. "\n\n" .. table.concat(S.cardLog, "\n")
-        end
-        setText("cText", body)
-        show("cOpt1", st == "choice"); show("cOpt2", st == "choice"); show("cOk", st == "card")
-        if st == "choice" then setText("cOpt1", c.opts[1].label); setText("cOpt2", c.opts[2].label) end
-    end
     if st == "over" then
         local r = RESULT_TEXT[S.result]
         setText("overTitle", r[1])
@@ -943,9 +1075,9 @@ function uiClick(player, value, id)
     if id == "rebuildBtn" then buildBoard(); return end
     if id == "btnHide" then S.hideMain = not S.hideMain; setText("btnHide", S.hideMain and "Show panel" or "Hide panel"); refreshUI(); return end
     if id == "overClose" then S.hideOver = true; refreshUI(); return end
-    if id == "newBtn" then local g, fl = S.guids, S.flip; S = freshState(); S.guids, S.flip = g, fl; refreshUI(); placeMarkers(false); return end
+    if id == "newBtn" then local g, fl = S.guids, S.flip; S = freshState(); S.guids, S.flip = g, fl; pcall(rebuildCards); refreshUI(); placeMarkers(false); return end
+    if id == "cardsBtn" or id == "cardsBtn2" then pcall(rebuildCards); return end
     if id == "drawBtn" then drawCard(); refreshUI(); updateChronicle(); return end
-    if id == "cOk" then if S.stage == "card" then S.stage = "act" end; refreshUI(); return end
     if id == "cOpt1" or id == "cOpt2" then chooseOption(id == "cOpt1" and 1 or 2); refreshUI(); updateChronicle(); return end
     if id == "endBtn" then if S.stage == "act" then endTurn(); refreshUI(); updateChronicle() end; return end
     local ok, msg

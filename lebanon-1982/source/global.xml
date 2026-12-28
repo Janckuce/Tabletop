@@ -6,14 +6,17 @@
 <Panel id="topBar" active="false" rectAlignment="UpperCenter" offsetXY="0 -6" width="1560" height="38" color="#0A100CEE" outline="#1C6B37" outlineSize="2 2">
     <Text id="statusText" rectAlignment="MiddleLeft" offsetXY="12 0" width="1300" height="38" alignment="MiddleLeft" fontSize="14">CEDARS UNDER FIRE</Text>
     <Button id="flipBtn2" onClick="uiClick" rectAlignment="MiddleRight" offsetXY="-124 0" width="110" height="28" tooltip="Turn the map 180 degrees if it shows upside down.">Flip board</Button>
+    <Button id="cardsBtn2" onClick="uiClick" rectAlignment="MiddleRight" offsetXY="-242 0" width="110" height="28" tooltip="Put the event deck, the card in play and the played cards back in their places, if they got moved or lost.">Reset cards</Button>
     <Button id="btnHide" onClick="uiClick" rectAlignment="MiddleRight" offsetXY="-6 0" width="110" height="28">Hide panel</Button>
 </Panel>
 <Panel id="mainPanel" active="false" rectAlignment="UpperRight" offsetXY="-8 -50" width="560" height="900" color="#0A100CEE" outline="#1C6B37" outlineSize="2 2">
 <Text class="h" rectAlignment="UpperLeft" offsetXY="12 -8" width="540" height="26">COMMAND</Text>
 <Text id="curCard" rectAlignment="UpperLeft" offsetXY="12 -36" width="540" height="24" alignment="MiddleLeft">No card drawn yet</Text>
 <Text id="curInit" rectAlignment="UpperLeft" offsetXY="12 -60" width="540" height="22" alignment="MiddleLeft" fontSize="12" color="#B9B5A8">-</Text>
-<Button id="drawBtn" onClick="uiClick" rectAlignment="UpperLeft" offsetXY="12 -90" width="262" height="40" fontSize="17" fontStyle="Bold" colors="#1C6B37|#2A8A4A|#14502A|#333333" tooltip="Draw the next event card. Its effects happen, then Israel rolls initiative, then you spend the card's actions.">DRAW CARD</Button>
+<Button id="drawBtn" onClick="uiClick" rectAlignment="UpperLeft" offsetXY="12 -90" width="262" height="40" fontSize="17" fontStyle="Bold" colors="#1C6B37|#2A8A4A|#14502A|#333333" tooltip="Draw the next event card from the deck beside the map. It is turned face up in the play spot, its effects happen, Israel rolls initiative, then you spend the card's actions.">DRAW CARD</Button>
 <Button id="endBtn" onClick="uiClick" rectAlignment="UpperLeft" offsetXY="286 -90" width="262" height="40" fontSize="17" fontStyle="Bold" colors="#7A1E1E|#A02828|#5A1414|#333333" tooltip="Finish this card. Upkeep: pay the army, occupation cost, revolts.">END TURN</Button>
+<Button id="cOpt1" active="false" onClick="uiClick" rectAlignment="UpperLeft" offsetXY="12 -90" width="262" height="40" fontSize="14" fontStyle="Bold" colors="#B08A2E|#C9A040|#8A6A20|#333333">A</Button>
+<Button id="cOpt2" active="false" onClick="uiClick" rectAlignment="UpperLeft" offsetXY="286 -90" width="262" height="40" fontSize="14" fontStyle="Bold" colors="#B08A2E|#C9A040|#8A6A20|#333333">B</Button>
 <Text class="h" rectAlignment="UpperLeft" offsetXY="12 -142" width="540" height="26">ROADS TO BEIRUT</Text>
 <Text id="fr_COAST" rectAlignment="UpperLeft" offsetXY="12 -170" width="540" height="24" alignment="MiddleLeft" fontSize="14">Coastal Road</Text>
 <Text id="fi_COAST" rectAlignment="UpperLeft" offsetXY="12 -193" width="540" height="22" alignment="MiddleLeft" fontSize="11" color="#B9B5A8">-</Text>
@@ -54,14 +57,6 @@
     <Text class="h" rectAlignment="UpperLeft" offsetXY="10 -4" width="600" height="24">WAR LOG (full record: Notebook, Cedars - Chronicle)</Text>
     <Text id="logText" rectAlignment="UpperLeft" offsetXY="10 -30" width="620" height="264" alignment="LowerLeft" fontSize="12" color="#D8D4C8">-</Text>
 </Panel>
-<Panel id="cardPanel" active="false" rectAlignment="MiddleCenter" offsetXY="-140 0" width="680" height="500" color="#F1E9D6F8" outline="#7A1E1E" outlineSize="4 4">
-    <Text id="cTitle" rectAlignment="UpperCenter" offsetXY="0 -14" width="640" height="40" fontSize="26" fontStyle="Bold" color="#1C4E2C" alignment="MiddleCenter">Card</Text>
-    <Text id="cDate" rectAlignment="UpperCenter" offsetXY="0 -52" width="640" height="24" fontSize="14" fontStyle="Italic" color="#5A4A38" alignment="MiddleCenter">date</Text>
-    <Text id="cText" rectAlignment="UpperCenter" offsetXY="0 -84" width="620" height="330" fontSize="15" color="#2A2018" alignment="UpperLeft">text</Text>
-    <Button id="cOpt1" onClick="uiClick" rectAlignment="LowerLeft" offsetXY="24 18" width="300" height="48" fontSize="15">Option 1</Button>
-    <Button id="cOpt2" onClick="uiClick" rectAlignment="LowerRight" offsetXY="-24 18" width="300" height="48" fontSize="15">Option 2</Button>
-    <Button id="cOk" onClick="uiClick" rectAlignment="LowerCenter" offsetXY="0 18" width="260" height="48" fontSize="16" fontStyle="Bold">Spend your actions</Button>
-</Panel>
 <Panel id="setupPanel" rectAlignment="MiddleCenter" offsetXY="0 30" width="780" height="540" color="#0A100CF4" outline="#1C6B37" outlineSize="3 3">
     <Text rectAlignment="UpperCenter" offsetXY="0 -16" width="760" height="50" fontSize="34" fontStyle="Bold" color="#8FD19E" alignment="MiddleCenter">CEDARS UNDER FIRE</Text>
     <Text rectAlignment="UpperCenter" offsetXY="0 -62" width="740" height="28" fontSize="16" fontStyle="Italic" alignment="MiddleCenter">Lebanon against Israel, June 1982 - June 1985</Text>
@@ -76,6 +71,7 @@ Total victory: take two of Haifa, Safed and Tiberias.   Minor victory: reach Jun
     <Text rectAlignment="LowerCenter" offsetXY="0 52" width="740" height="40" fontSize="12" color="#9A968A" alignment="MiddleCenter">Rules: Notebook (top menu), tab Cedars - Rules. If the map shows upside down, press Flip board. The board builds itself in a few seconds.</Text>
     <Button id="flipBtn" onClick="uiClick" rectAlignment="LowerLeft" offsetXY="14 12" width="140" height="28" fontSize="12">Flip board</Button>
     <Button id="rebuildBtn" onClick="uiClick" rectAlignment="LowerRight" offsetXY="-14 12" width="140" height="28" fontSize="12">Rebuild board</Button>
+    <Button id="cardsBtn" onClick="uiClick" rectAlignment="LowerRight" offsetXY="-164 12" width="140" height="28" fontSize="12" tooltip="Put the event deck, the card in play and the played cards back where the game expects them.">Reset cards</Button>
 </Panel>
 <Panel id="overPanel" active="false" rectAlignment="MiddleCenter" offsetXY="-140 0" width="620" height="320" color="#0B110DF6" outline="#B08A2E" outlineSize="3 3">
     <Text id="overTitle" rectAlignment="UpperCenter" offsetXY="0 -20" width="580" height="50" fontSize="34" fontStyle="Bold" color="#E8C766" alignment="MiddleCenter">RESULT</Text>

@@ -17,7 +17,7 @@ Three roads lead to Beirut: the Coastal Road (from Haifa), the Mountain Road (fr
 - The gold ring (space 5: Naqoura, Beaufort, Hasbaya) is the border strip Israel held from 1985.
 
 3. A TURN
-a) Draw the next card. Its effects happen at once. Some cards ask you to choose.
+a) Press DRAW CARD. The top card of the event deck (left of the map) is turned face up in the play spot below it, and its effects happen at once. The card in play before it goes to the played-cards pile. Some cards ask you to choose: press A or B in the side panel.
 b) Israeli initiative: roll a die. The table depends on the era:
    Era I (Invasion): 1-3 Coast, 4-5 Mountain, 6 Bekaa.
    Era II (Occupation): 1-2 Coast, 3-4 Mountain, 5 Bekaa, 6 Coast.
@@ -62,6 +62,7 @@ The Lebanese Forces' unrest also rises by 1 whenever Syrian Dependency rises to 
 - If Israeli Resolve is 0, Israel's will breaks: every army falls back up to 2 spaces, but no further than its gold ring, and Resolve resets to 5.
 
 8. THE DECK
+The deck lies face down to the left of the map, with the card in play below it and the played cards below that. Hover over a card, or press Alt, to read it. If cards get moved or lost, press Reset cards in the top bar.
 42 cards in three eras. Each era opens with fixed cards (Operation Peace for Galilee and Mole Cricket 19; Amin Gemayel and the Multinational Force; the West Beirut uprising), the rest are shuffled, and the last card is always The security zone.
 
 9. TIPS

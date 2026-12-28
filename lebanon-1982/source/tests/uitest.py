@@ -13,7 +13,6 @@ def play(diff, seed):
         st = g.S.stage; clicks += 1
         if st == "draw": g.uiClick(P(), "", "drawBtn")
         elif st == "choice": g.uiClick(P(), "", "cOpt%d" % (1 + clicks % 2))
-        elif st == "card": g.uiClick(P(), "", "cOk")
         elif st == "act":
             if g.S.drawn == 12 and not saved_ok:
                 d = json.loads(g.onSave()); assert d["drawn"] == 12; saved_ok = True
@@ -21,7 +20,8 @@ def play(diff, seed):
             if a is None: g.uiClick(P(), "", "endBtn"); continue
             bid = {"offensive": "off_", "brigade": "brig_", "concede": "con_", "repress": "rep_"}.get(a)
             g.uiClick(P(), "", (bid + arg) if bid else "btn_" + a)
-    return g.S.result, g.S.drawn, clicks, vals.get("statusText"), vals.get("fr_COAST"), vals.get("overTitle"), vals.get("cText", "")[:80]
+    lua.execute("_ours = 0 for _, o in ipairs(getAllObjects()) do if isOurs(o) then _ours = _ours + 1 end end")
+    return g.S.result, g.S.drawn, clicks, vals.get("overTitle"), vals.get("curCard", "")[:70], "card objects:", g._ours, "deck left:", sum(1 for o in g.getAllObjects().values() if o.type == 'Deck' and o.gm == 'cuf:deck' for _ in [0])
 for diff in ["easy", "normal", "hard"]:
     for seed in range(1, 6):
         print(diff, seed, play(diff, seed))
